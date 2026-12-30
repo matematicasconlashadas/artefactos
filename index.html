@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Matemáticas con las hadas</title>
-  <meta name="description" content="Juegos y recursos de matemáticas para Primaria.">
+  <meta name="description" content="Juegos para la pizarra digital de Primaria: matemáticas, inglés y Conocimiento del Medio.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 4 62 38 96 50 62 62 50 96 38 62 4 50 38 38Z' fill='%23D6006C'/></svg>">
   <style>
     @font-face { font-family: Baloo; font-weight: 500; font-display: swap; src: url(fuentes/baloo-2-latin-500-normal.woff2) format('woff2'); }
@@ -15,7 +15,7 @@
     .ancho { width: min(1040px, 100% - 40px); margin-inline: auto; }
     header { background: var(--chicle); padding-top: clamp(32px, 6vw, 64px); }
     h1 { font-size: clamp(2.6rem, 9vw, 5.6rem); font-weight: 800; line-height: .95; letter-spacing: -.02em; max-width: 10ch; }
-    header p { margin-top: 14px; font-size: 1.3rem; max-width: 32ch; }
+    header p { margin-top: 14px; font-size: 1.3rem; max-width: 44ch; }
     .recta { display: block; width: 100%; height: auto; margin-top: 8px; }
     .vuelo { stroke-dasharray: 1; stroke-dashoffset: 1; animation: volar 2.4s .2s ease-in-out forwards; }
     @keyframes volar { to { stroke-dashoffset: 0; } }
@@ -25,7 +25,7 @@
     .juegos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 24px; }
     .juego { display: flex; flex-direction: column; background: #fff; border-radius: 24px; overflow: hidden; color: inherit; text-decoration: none; transition: transform .15s; }
     .juego:hover { transform: translateY(-4px); }
-    .juego svg { display: block; width: 100%; height: auto; }
+    .juego svg, .juego img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
     .juego div { padding: 20px 22px 24px; }
     .juego h3 { font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
     .juego p { margin: 6px 0 14px; }
@@ -36,6 +36,8 @@
     .pin input { width: 9ch; font: 800 1.8rem/1 Baloo, sans-serif; letter-spacing: .08em; text-align: center; padding: 12px 8px; border: 0; border-radius: 14px; color: var(--ciruela); background: #fff; }
     .pin button { font: 800 1.25rem/1 Baloo, sans-serif; padding: 16px 28px; border: 0; border-radius: 14px; background: var(--sol); color: var(--ciruela); cursor: pointer; }
     #aviso { flex-basis: 100%; min-height: 1.5em; color: var(--sol); }
+    .creditos { margin-top: 40px; font-size: 1rem; }
+    .creditos a { color: var(--fucsia); }
     a:focus-visible, input:focus-visible, button:focus-visible { outline: 4px solid #0059D6; outline-offset: 3px; }
     .pin :focus-visible { outline-color: #fff; }
     @media (prefers-reduced-motion: reduce) { .vuelo { animation: none; stroke-dashoffset: 0; } .juego { transition: none; } }
@@ -45,7 +47,7 @@
   <header>
     <div class="ancho">
       <h1>Matemáticas con las hadas</h1>
-      <p>Juegos y recursos de matemáticas para Primaria.</p>
+      <p>Juegos para la pizarra digital de Primaria: matemáticas, inglés y Conocimiento del Medio.</p>
       <!-- Una estela de hada que salta de 0 a 10 sobre la recta numérica -->
       <svg class="recta" viewBox="0 0 1040 210" role="img" aria-label="Recta numérica del 0 al 10 con saltos de 4, 4 y 2">
         <path class="vuelo" pathLength="1" d="M40 150C120 10 320 10 424 150C504 10 704 10 808 150C850 70 950 70 1000 150" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -61,12 +63,18 @@
 
   <main class="ancho">
     <section>
-      <h2>Juegos</h2>
+      <h2>Matemáticas</h2>
       <div class="juegos">
-
-        <!-- ▼ Para añadir otro juego, copia desde aquí… -->
+        <a class="juego" href="mision-pixel/">
+          <img src="portadas/mision-pixel.jpg" width="800" height="450" loading="lazy" alt="">
+          <div>
+            <h3>Misión Píxel</h3>
+            <p>Sumas y restas con el método ABN. Los equipos cruzan ocho mundos hasta el castillo del Glitch.</p>
+            <strong>Abrir el juego</strong>
+          </div>
+        </a>
         <a class="juego" href="pop-quiz-casio-fx55.html">
-          <svg viewBox="0 0 320 160" aria-hidden="true">
+          <svg viewBox="0 0 320 160" preserveAspectRatio="none" aria-hidden="true">
             <path fill="#E8114A" d="M0 0h160v80H0z"/><path fill="#0074D1" d="M160 0h160v80H160z"/><path fill="#FFC400" d="M0 80h160v80H0z"/><path fill="#00883A" d="M160 80h160v80H160z"/>
             <path fill="#fff" d="M80 20l24 40H56zM240 16l24 24-24 24-24-24zM220 100h40v40h-40z"/><circle cx="80" cy="120" r="21" fill="#111"/>
           </svg>
@@ -76,8 +84,66 @@
             <strong>Abrir el juego</strong>
           </div>
         </a>
-        <!-- ▲ …hasta aquí, pégalo debajo y cambia el enlace, el dibujo y los textos -->
+      </div>
+    </section>
 
+    <section>
+      <h2>Inglés</h2>
+      <div class="juegos">
+        <a class="juego" href="hello-express/">
+          <img src="portadas/hello-express.jpg" width="800" height="450" loading="lazy" alt="">
+          <div>
+            <h3>Hello Express</h3>
+            <p>Un tren con saludos, números, colores, juguetes, emociones y Navidad. 1.º de Primaria.</p>
+            <strong>Abrir el juego</strong>
+          </div>
+        </a>
+        <a class="juego" href="family-gallery/">
+          <img src="portadas/family-gallery.jpg" width="800" height="450" loading="lazy" alt="">
+          <div>
+            <h3>Family Gallery</h3>
+            <p>La familia, en un museo de noche: buscar retratos con la linterna y montar el árbol familiar. 1.º de Primaria.</p>
+            <strong>Abrir el juego</strong>
+          </div>
+        </a>
+        <a class="juego" href="pets-need-us/">
+          <img src="portadas/pets-need-us.jpg" width="800" height="450" loading="lazy" alt="">
+          <div>
+            <h3>Pets Need Us!</h3>
+            <p>Las mascotas y cómo cuidarlas, con un gran juego de mesa para toda la clase. 1.º de Primaria.</p>
+            <strong>Abrir el juego</strong>
+          </div>
+        </a>
+        <a class="juego" href="we-can-sing/">
+          <img src="portadas/we-can-sing.jpg" width="800" height="450" loading="lazy" alt="">
+          <div>
+            <h3>We Can Sing!</h3>
+            <p>Acciones y música: «I can» y «I can’t», ritmos y una canción escrita entre todos. 1.º de Primaria.</p>
+            <strong>Abrir el juego</strong>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2>Conocimiento del Medio</h2>
+      <div class="juegos">
+        <a class="juego" href="mundo-abierto/">
+          <img src="portadas/mundo-abierto.jpg" width="800" height="450" loading="lazy" alt="">
+          <div>
+            <h3>Mundo Abierto</h3>
+            <p>Relieve, ríos, costas y espacios protegidos de España y Extremadura sobre un mapa cubierto de niebla. 5.º de Primaria.</p>
+            <strong>Abrir el juego</strong>
+          </div>
+        </a>
+        <a class="juego" href="vida-extra/">
+          <img src="portadas/vida-extra.jpg" width="800" height="450" loading="lazy" alt="">
+          <div>
+            <h3>Vida Extra</h3>
+            <p>Hábitos saludables: cada equipo cuida de su héroe para resistir a los jefes. 5.º de Primaria.</p>
+            <strong>Abrir el juego</strong>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -92,6 +158,7 @@
         <p id="aviso" role="status"></p>
       </form>
     </section>
+    <p class="creditos">Los juegos de inglés usan pictogramas de Sergio Palao para <a href="https://arasaac.org">ARASAAC</a>, propiedad del Gobierno de Aragón, con licencia CC BY-NC-SA.</p>
   </main>
 
   <script>
