@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alicia en el País de la Geometría</title>
+  <meta name="claude:search" content="Juego educativo de plataformas en español para practicar geometría en 5.º y 6.º de Primaria. Alicia salta entre setas y bloques y resuelve retos de figuras planas, ángulos, áreas, circunferencia, cuerpos 3D y volumen, por equipos, en pareja o individual. Incluye un taller con figuras que giran y se despliegan, y un registro docente.">
+  <style>
+    /* =========================================================
+       SISTEMA VISUAL DE 6 PRINCIPIOS:
+       1. Jerarquía visual clara
+       2. Cuadrícula de 8 puntos (--sp-1 = 8px)
+       3. Tipografía fluida con clamp()
+       4. Fondo inmersivo a pantalla completa
+       5. Vidrio en capas (glassmorphism)
+       6. Luz ambiental sutil animada
+       ========================================================= */
+    :root {
+      --sp-1: 8px;
+      --sp-2: 16px;
+      --sp-3: 24px;
+      --sp-4: 32px;
+      --sp-5: 40px;
+
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.88);
+      --glass-dark: rgba(26, 18, 48, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.65);
+      --shadow-soft: 0 12px 32px rgba(42, 24, 78, 0.16);
+      --shadow-strong: 0 20px 50px rgba(32, 16, 64, 0.28);
+
+      --primary: #7c3aed;
+      --primary-light: #a78bfa;
+      --secondary: #ec4899;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --text-main: #1e1b4b;
+      --text-muted: #4c4678;
+
+      --font-display: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-body);
+      color: var(--text-main);
+      background: #c4b5fd;
+    }
+
+    /* Canvas a pantalla completa */
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      touch-action: none;
+    }
+
+    /* Luz ambiental sutil animada sobre el escenario */
+    .ambient-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.28), transparent 40%),
+        radial-gradient(circle at 82% 18%, rgba(244, 114, 182, 0.2), transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.16), transparent 50%);
+      animation: ambientPulse 10s ease-in-out infinite alternate;
+      z-index: 2;
+    }
+
+    @keyframes ambientPulse {
+      0% { opacity: 0.65; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.03); }
+    }
+
+    /* Clases Glassmorphism */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: var(--shadow-soft);
+      border-radius: var(--radius-lg);
+    }
+
+    .glass-card-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-strong);
+      border-radius: var(--radius-lg);
+    }
+
+    /* Tipografía fluida */
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3.6vw, 2.8rem);
+      line-height: 1.1;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.2rem, 2.2vw, 1.75rem);
+      margin: 0;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 1.5vw, 1.25rem);
+      margin: 0;
+    }
+
+    p, label, button, input, select {
+      font-size: clamp(0.88rem, 1.1vw, 1rem);
+    }
+
+    /* Botones estilizados */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-1);
+      padding: 10px 18px;
+      border: none;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-display);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 4px 12px rgba(42, 24, 78, 0.14);
+      white-space: nowrap;
+    }
+
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-main);
+      border: 1.5px solid rgba(124, 58, 237, 0.25);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    /* HUD superior */
+    #hud {
+      position: fixed;
+      top: var(--sp-1);
+      left: var(--sp-1);
+      right: var(--sp-1);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+      pointer-events: none;
+    }
+
+    .hud-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-1);
+      pointer-events: auto;
+    }
+
+    .hud-pill {
+      padding: 6px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: clamp(0.8rem, 1vw, 0.95rem);
+      border-radius: var(--radius-pill);
+    }
+
+    .teams-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(110px, 1fr));
+      gap: var(--sp-1);
+      pointer-events: auto;
+      width: 100%;
+    }
+
+    @media (max-width: 900px) {
+      .teams-bar {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .team-chip {
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      border: 2px solid transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 10px rgba(30, 27, 75, 0.1);
+    }
+
+    .team-chip.active {
+      background: rgba(255, 255, 255, 0.96);
+      border-color: var(--team-color, var(--primary));
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(124, 58, 237, 0.25);
+    }
+
+    .team-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--team-color, var(--primary));
+    }
+
+    .team-name {
+      font-weight: 700;
+      font-size: 0.78rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .team-score {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+
+    /* Controles táctiles */
+    #touchControls {
+      position: fixed;
+      bottom: var(--sp-2);
+      left: var(--sp-2);
+      right: var(--sp-2);
+      z-index: 18;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+
+    .touch-group {
+      display: flex;
+      gap: var(--sp-1);
+      pointer-events: auto;
+    }
+
+    .touch-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(10px);
+      color: var(--text-main);
+      font-size: 1.5rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(30, 27, 75, 0.18);
+      cursor: pointer;
+    }
+
+    .touch-btn:active {
+      background: rgba(124, 58, 237, 0.85);
+      color: #fff;
+      transform: scale(0.94);
+    }
+
+    .touch-btn.action-jump {
+      width: 72px;
+      height: 72px;
+      background: rgba(236, 72, 153, 0.72);
+      color: #fff;
+      font-size: 1.15rem;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-2);
+      background: rgba(24, 16, 48, 0.48);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-card {
+      width: min(920px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: var(--sp-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+      animation: modalIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Configuración inicial */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--sp-2);
+    }
+
+    .teams-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--sp-1);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(124, 58, 237, 0.25);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .team-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .level-selector {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 640px) {
+      .level-selector {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .level-btn {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 2px solid rgba(124, 58, 237, 0.2);
+      background: rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .level-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.28);
+    }
+
+    /* Panel de Reto / Aventura Gráfica */
+    .challenge-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: var(--sp-2);
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .challenge-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dialogue-box {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-2);
+      padding: var(--sp-2);
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.1), rgba(236, 72, 153, 0.1));
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(124, 58, 237, 0.2);
+    }
+
+    .character-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(42, 24, 78, 0.14);
+      border: 2px solid var(--primary-light);
+    }
+
+    .svg-stage {
+      width: 100%;
+      min-height: 220px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(243, 232, 255, 0.9));
+      border-radius: var(--radius-md);
+      border: 1.5px solid rgba(124, 58, 237, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--sp-2);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-1);
+    }
+
+    @media (max-width: 520px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .option-btn {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid rgba(124, 58, 237, 0.2);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-main);
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: rgba(243, 232, 255, 0.95);
+      transform: translateY(-1px);
+    }
+
+    .option-btn.correct {
+      background: #d1fae5;
+      border-color: var(--success);
+      color: #065f46;
+    }
+
+    .option-btn.wrong {
+      background: #fee2e2;
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    .timer-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: rgba(124, 58, 237, 0.15);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--success), var(--accent), var(--danger));
+      transition: width 0.25s linear;
+    }
+
+    .hint-box {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(254, 243, 199, 0.92);
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      font-weight: 600;
+    }
+
+    /* Podio y Tabla */
+    .podium {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: var(--sp-1);
+      align-items: end;
+      margin: var(--sp-1) 0;
+    }
+
+    .podium-step {
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      padding: var(--sp-2) var(--sp-1);
+      text-align: center;
+      color: #fff;
+      font-weight: 800;
+      box-shadow: var(--shadow-soft);
+      animation: podiumRise 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes podiumRise {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .podium-1 { background: linear-gradient(135deg, #f59e0b, #d97706); min-height: 130px; }
+    .podium-2 { background: linear-gradient(135deg, #94a3b8, #64748b); min-height: 105px; }
+    .podium-3 { background: linear-gradient(135deg, #d97706, #92400e); min-height: 88px; }
+
+    table.eval-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .eval-table th, .eval-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(124, 58, 237, 0.14);
+      text-align: left;
+    }
+
+    .eval-table th {
+      background: rgba(124, 58, 237, 0.12);
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-dark);
+      color: #fff;
+      font-weight: 700;
+      box-shadow: var(--shadow-strong);
+      pointer-events: none;
+      animation: fadeUp 0.25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  
+    /* ===== Ampliación ===== */
+    * { user-select: none; -webkit-user-select: none; }
+    input, textarea { user-select: text; -webkit-user-select: text; }
+    #gameCanvas { height: 100dvh; }
+    #fx { position: fixed; inset: 0; pointer-events: none; z-index: 55; }
+    small { font-weight: 500; }
+    :focus-visible { outline: 3px solid #db2777; outline-offset: 2px; }
+    .modal-card > * { flex-shrink: 0; }
+    .modal-card:focus { outline: none; }
+    .modal-card { max-height: 94dvh; }
+    .modal-card.wide { width: min(1180px, 100%); }
+    .head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-1); flex-wrap: wrap; }
+    .row { display: flex; gap: var(--sp-1); flex-wrap: wrap; align-items: center; }
+    .btn { min-height: 44px; } .btn-sm { min-height: 40px; }
+    .btn[aria-pressed="true"], .level-btn[aria-pressed="true"] { background: linear-gradient(135deg, var(--primary), #db2777); color: #fff; border-color: transparent; }
+    .btn-accent { background: #b45309; } .btn-success { background: #047857; }
+    .level-selector { grid-template-columns: repeat(3, 1fr); }
+    .level-btn { min-height: 44px; font-size: .92rem; color: var(--text-main); } .level-btn small { display: block; }
+    h3 { margin-bottom: 8px; }
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px; }
+    .check { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; background: rgba(255,255,255,.8); border-radius: var(--radius-sm); font-weight: 600; }
+    .check input { width: 20px; height: 20px; accent-color: var(--primary); }
+    .fld { display: block; font-weight: 700; } .fld .input-field { margin-top: 6px; }
+    .input-field { min-height: 44px; } .input-field.small { min-height: 38px; font-size: .88rem; font-weight: 500; }
+    .team-input-wrap { flex-direction: column; align-items: stretch; border-left: 6px solid var(--team-color); }
+    .teams-edit-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+    .mut { color: var(--text-muted); font-size: .88rem; margin: 6px 0 0; }
+    .teams-bar { grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); }
+    @media (max-width: 900px) { .teams-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .team-chip { font: inherit; color: inherit; text-align: left; min-height: 44px; }
+    .team-name { flex: 1; min-width: 0; font-size: .85rem; } .team-name small { display: block; overflow: hidden; text-overflow: ellipsis; }
+    .touch-btn { width: 68px; height: 68px; touch-action: none; } .touch-btn.action-jump { width: 84px; height: 84px; background: rgba(190,24,93,.85); }
+    #challengeCard { width: min(1080px, 100%); gap: 12px; }
+    .challenge-layout { grid-template-columns: 1.1fr 1fr; align-items: start; }
+    @media (max-width: 760px) { .challenge-layout, .lab { grid-template-columns: 1fr !important; } }
+    .dialogue-box { padding: 8px 14px; } .character-avatar { width: 48px; height: 48px; font-size: 1.6rem; }
+    .svg-stage { flex-direction: column; padding: 8px; min-height: 300px; }
+    .fig { width: 100%; max-height: 46vh; } .fig.touch { touch-action: none; cursor: grab; }
+    .viewer3d { width: 100%; height: clamp(260px, 44vh, 440px); touch-action: none; cursor: grab; }
+    .lbl { font: 700 17px system-ui, sans-serif; fill: #1e1b4b; text-anchor: middle; } .tick { font: 600 11px system-ui, sans-serif; fill: #4c1d95; text-anchor: middle; }
+    .big { font-size: clamp(3rem, 8vw, 5.5rem); color: var(--primary); }
+    .tip { min-height: 1.4em; margin: 6px 0 0; text-align: center; font-weight: 600; color: var(--text-muted); }
+    #challengeQuestion { font-size: clamp(1.1rem, 1.9vw, 1.45rem); line-height: 1.35; margin: 0; }
+    .option-btn { min-height: 56px; font-size: clamp(.95rem, 1.3vw, 1.1rem); }
+    .option-btn.wrong { text-decoration: line-through; }
+    .feedback { padding: 12px 14px; border-radius: 12px; line-height: 1.45; } .feedback.good { background: #d1fae5; color: #065f46; } .feedback.bad { background: #ede9fe; color: #3b0764; } .feedback.retry { background: #fef3c7; color: #78350f; }
+    .side { display: flex; flex-direction: column; gap: 12px; }
+    #challengeWho { width: auto; min-height: 38px; padding: 4px 10px; }
+    .steppers { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; } .stepper { text-align: center; font-weight: 700; } .stepper div { display: flex; align-items: center; gap: 8px; } .stepper b { min-width: 1.4em; font-size: 1.3rem; }
+    .stepper button { width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--primary); color: #fff; font-size: 1.5rem; cursor: pointer; }
+    .classify { width: 100%; } .bank { min-height: 60px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 8px; }
+    .groups { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; } .group { background: rgba(196,181,253,.3); border: 2px dashed #8b5cf6; border-radius: 12px; padding: 8px 6px; text-align: center; min-height: 190px; font-size: .92rem; }
+    .slot { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .chip { min-height: 44px; padding: 6px 12px; border: 2px solid #7c3aed; border-radius: 12px; background: #fff; font: 700 .92rem system-ui, sans-serif; color: var(--text-main); touch-action: none; cursor: grab; }
+    .slot .chip { padding: 6px 4px; } .chip.sel { background: #f9a8d4; } .chip.drag { position: relative; z-index: 5; box-shadow: var(--shadow-strong); } .chip.bad { border-color: #dc2626; background: #fee2e2; } .chip.good { border-color: #059669; background: #d1fae5; }
+    .rank-row { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 14px; font-size: 1.1rem; border: 2px solid var(--team-color); background: linear-gradient(90deg, color-mix(in srgb, var(--team-color) 22%, #fff) var(--w), #fff var(--w)); }
+    .medal { font-size: 1.7rem; min-width: 1.5em; } .rn { flex: 1; font-weight: 800; } .rn small { display: block; } #podium { display: grid; gap: 8px; }
+    .eval-table small { display: block; color: inherit; opacity: .85; } .eval-table td { min-width: 78px; } .l4 { background: #bbf7d0; } .l3 { background: #d9f99d; } .l2 { background: #fef08a; } .l1 { background: #fecaca; } .few, .none { color: #57534e; }
+    .empty { padding: 30px; text-align: center; }
+    .lab { display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--sp-2); } #labTabs { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } #labStage { min-height: 360px; } #labStage .fig { max-height: 54vh; } #labStage .viewer3d { height: clamp(300px, 50vh, 560px); }
+    #labSide p { margin: 0; line-height: 1.55; } .info { background: rgba(255,255,255,.85); border-radius: 12px; padding: 12px 14px; font-size: 1.05rem; } .info .name { font-weight: 800; font-size: 1.15rem; color: #5b21b6; } .marks { display: flex; flex-wrap: wrap; gap: 8px; }
+    .slider { display: block; font-weight: 700; } .slider input { display: block; width: 100%; height: 40px; accent-color: #db2777; }
+    #pinModal, #askModal, #textModal { z-index: 50; } #pinModal .modal-card, #askModal .modal-card { width: min(380px, 100%); }
+    @media (max-height: 520px) { .teams-bar .team-name small { display: none; } .touch-btn { width: 56px; height: 56px; } .touch-btn.action-jump { width: 66px; height: 66px; } }
+    @media (prefers-reduced-motion: reduce) { *, .ambient-overlay { animation: none !important; } }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" aria-label="Juego de plataformas"></canvas>
+  <div class="ambient-overlay"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <header id="hud" class="hidden">
+    <div class="hud-row">
+      <div class="glass-panel hud-pill"><span id="hudProgress"></span><span aria-hidden="true">|</span><span id="hudLevel"></span><span aria-hidden="true">|</span><span id="hudCoins"></span></div>
+      <div class="row">
+        <button class="btn btn-secondary btn-sm" id="btnNextTurn">↻ Turno</button>
+        <button class="btn btn-secondary btn-sm" id="btnLab2">🔍 Taller</button>
+        <button class="btn btn-secondary btn-sm" id="btnMute" aria-label="Activar o silenciar el sonido">🔊</button>
+        <button class="btn btn-accent btn-sm" id="btnOpenRanking">🏆 Clasificación</button>
+        <button class="btn btn-secondary btn-sm" id="btnRestart">↺ Inicio</button>
+      </div>
+    </div>
+    <div class="teams-bar" id="teamsBar"></div>
+  </header>
+
+  <div id="touchControls" class="hidden">
+    <div class="touch-group"><button class="touch-btn" id="btnLeft" aria-label="Izquierda">◀</button><button class="touch-btn" id="btnRight" aria-label="Derecha">▶</button></div>
+    <div class="touch-group" style="align-items:flex-end"><button class="touch-btn" id="btnInteract" aria-label="Hablar">💬</button><button class="touch-btn action-jump" id="btnJump" aria-label="Saltar">SALTO</button></div>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <!-- INICIO -->
+  <div id="startModal" class="modal-backdrop"><div class="glass-card-strong modal-card">
+    <div style="text-align:center">
+      <h1 style="background:linear-gradient(135deg,#5b21b6,#db2777);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Alicia en el País de la Geometría</h1>
+      <p class="mut">Matemáticas · 5.º y 6.º de Primaria · Decreto 107/2022 (Extremadura, LOMLOE)</p>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button class="btn btn-primary" id="btnStartGame" style="font-size:1.1rem;padding:12px 28px">▶ Comenzar la aventura</button>
+      <button class="btn btn-secondary" id="btnLab">🔍 Taller: explorar sin puntos</button>
+      <button class="btn btn-secondary" id="btnTeacher">📋 Registro docente</button>
+    </div>
+    <div><h3>¿Cómo jugáis?</h3><div class="level-selector" id="modeSel">
+      <button class="level-btn" data-v="equipos">Por equipos<small>Pizarra digital</small></button><button class="level-btn" data-v="pareja">En pareja<small>Una tablet o PC</small></button><button class="level-btn" data-v="solo">Individual<small>Un dispositivo cada uno</small></button></div></div>
+    <div><h3>Curso</h3><div class="level-selector" id="levelSelector">
+      <button class="level-btn" data-v="1">Repaso<small>Lo básico</small></button><button class="level-btn" data-v="2">5.º</button><button class="level-btn" data-v="3">6.º</button></div></div>
+    <div><h3>Contenidos de esta partida</h3><div class="checks" id="topicSel"></div></div>
+    <div class="config-grid">
+      <label class="fld">Tiempo por intento<select id="timerSelect" class="input-field"><option value="0">Sin límite</option><option value="45">45 segundos</option><option value="60">60 segundos</option><option value="90">90 segundos</option><option value="120">2 minutos</option></select></label>
+      <label class="fld" id="turnWrap">Cambio de turno<select id="turnModeSelect" class="input-field"><option value="auto">Automático tras cada reto</option><option value="manual">Manual (lo decide el docente)</option></select></label>
+      <label class="fld">Grupo<input id="groupInput" class="input-field" maxlength="12" placeholder="Por ejemplo, 5.º A"></label>
+    </div>
+    <div id="onlyTeams">
+      <h3>Equipos</h3>
+      <div class="config-grid" style="margin-bottom:12px">
+        <label class="fld">Número de equipos<select id="nTeams" class="input-field"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label class="fld">Retos por equipo<select id="rounds" class="input-field"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      </div>
+      <div class="teams-edit-grid" id="teamsEditGrid"></div>
+      <p class="mut">Si escribes el alumnado separado por comas, el juego rota a quien responde y guarda sus resultados. Usa números de lista o iniciales.</p>
+    </div>
+    <div id="onlySolo" class="config-grid">
+      <label class="fld">Tu número de lista o iniciales<input id="solo" class="input-field" maxlength="20"></label>
+      <label class="fld" id="solo2Wrap">Número o iniciales de tu pareja<input id="solo2" class="input-field" maxlength="20"></label>
+      <label class="fld">Retos de la partida<select id="total" class="input-field"><option>6</option><option>10</option><option>15</option><option>20</option></select></label>
+    </div>
+    <p class="mut" style="text-align:center"><b>◀ ▶</b> o <b>A D</b> para moverse · <b>Espacio</b> o <b>▲</b> para saltar · <b>E</b> o <b>💬</b> para hablar. Golpea los bloques <b>?</b> desde abajo.</p>
+  </div></div>
+
+  <!-- RETO -->
+  <div id="challengeModal" class="modal-backdrop hidden"><div class="glass-card-strong modal-card" id="challengeCard" tabindex="-1" role="dialog" aria-labelledby="challengeTitle">
+    <div class="head">
+      <div><span id="challengeBadge" style="font-size:.88rem;font-weight:800;color:#6d28d9"></span><h2 id="challengeTitle"></h2></div>
+      <div class="row"><span class="glass-panel hud-pill" id="challengeTeam"></span><select id="challengeWho" class="input-field" aria-label="Quién responde"></select><span class="glass-panel hud-pill" id="challengeTimerText"></span></div>
+    </div>
+    <div class="timer-bar-wrap" id="timerBarWrap"><div class="timer-bar-fill" id="timerBarFill"></div></div>
+    <div class="dialogue-box"><div class="character-avatar" id="charAvatar"></div><p id="charDialogue" style="margin:0;font-weight:600"></p></div>
+    <div class="challenge-layout">
+      <div><div class="svg-stage" id="stage"></div><p class="tip" id="stageTip"></p></div>
+      <div class="side">
+        <h3 id="challengeQuestion"></h3>
+        <div class="options-grid" id="optionsGrid"></div>
+        <div id="hintBox" class="hint-box hidden"></div>
+        <div id="feedbackBox" class="hidden" role="status"></div>
+        <div class="row"><button class="btn btn-primary" id="btnCheck">✔ Comprobar</button><button class="btn btn-secondary" id="btnHint">💡 Pista (−5 puntos)</button><button class="btn btn-primary hidden" id="btnCloseChallenge">Continuar ▶</button></div>
+      </div>
+    </div>
+  </div></div>
+
+  <!-- CLASIFICACIÓN -->
+  <div id="rankingModal" class="modal-backdrop hidden"><div class="glass-card-strong modal-card">
+    <div class="head"><div><h2 id="rankTitle"></h2><p class="mut" id="rankingSummary"></p></div><div class="row"><button class="btn btn-secondary btn-sm" id="btnTeacher2">📋 Registro docente</button><button class="btn btn-primary btn-sm" id="btnCloseRanking"></button></div></div>
+    <div id="podium"></div>
+  </div></div>
+
+  <!-- REGISTRO DOCENTE -->
+  <div id="teacherModal" class="modal-backdrop hidden"><div class="glass-card-strong modal-card wide">
+    <div class="head"><h2>Registro docente</h2><button class="btn btn-secondary btn-sm" id="btnCloseTeacher">Cerrar</button></div>
+    <div class="row">
+      <select id="recScope" class="input-field" style="width:auto" aria-label="Qué respuestas ver"><option value="all">Todo lo guardado</option><option value="game">Solo la última partida</option></select>
+      <button class="btn btn-success btn-sm" id="btnCsvSum">⬇ Resumen (Excel)</button><button class="btn btn-success btn-sm" id="btnCsvDet">⬇ Detalle de respuestas</button>
+      <button class="btn btn-secondary btn-sm" id="btnJoin">➕ Juntar detalles de otros dispositivos</button><input type="file" id="joinFiles" accept=".csv,text/csv" multiple hidden>
+      <button class="btn btn-secondary btn-sm" id="btnWipe">🗑 Borrar todo</button>
+      <input id="pinInput" class="input-field" style="width:210px" maxlength="8" autocomplete="off" aria-label="Clave para abrir este registro" placeholder="Poner clave (opcional)">
+    </div>
+    <div id="teacherBody" style="overflow-x:auto"></div>
+    <p class="mut"><b>Cómo se calcula:</b> cada reto vale 1 si acierta a la primera sin pista, 0,5 si necesita la pista o el segundo intento, y 0 si no lo resuelve. Sobresaliente: desde el 90 %. Notable: desde el 70 %. Suficiente: desde el 50 %. Con menos de 3 retos en un contenido aparece «pocos datos». Los puntos del juego y las llaves no cuentan aquí.<br><b>Dónde se guarda:</b> solo en este navegador. La clave evita miradas curiosas, pero no cifra los datos.</p>
+  </div></div>
+  <div id="pinModal" class="modal-backdrop hidden"><form class="glass-card-strong modal-card" id="pinForm"><label class="fld">Clave del registro docente<input id="pinAsk" class="input-field" type="password" inputmode="numeric" autocomplete="off"></label><p class="mut" id="pinErr" role="alert"></p><div class="row"><button class="btn btn-primary">Entrar</button><button type="button" class="btn btn-secondary" id="pinCancel">Cancelar</button></div></form></div>
+
+  <div id="askModal" class="modal-backdrop hidden"><div class="glass-card-strong modal-card" role="alertdialog" aria-labelledby="askText"><p id="askText" style="margin:0;font-weight:600;line-height:1.5"></p><div class="row"><button class="btn btn-secondary" id="btnNo">Cancelar</button><button class="btn btn-primary" id="btnYes"></button></div></div></div>
+  <div id="textModal" class="modal-backdrop hidden"><div class="glass-card-strong modal-card"><h2 id="textName"></h2><p class="mut">Aquí no se puede descargar el archivo. Copia el texto y guárdalo con ese nombre.</p><textarea id="textData" class="input-field" rows="8" readonly aria-label="Contenido del archivo"></textarea><div class="row"><button class="btn btn-primary" id="btnCopyText">Copiar</button><button class="btn btn-secondary" id="btnCloseText">Cerrar</button></div></div></div>
+
+  <!-- TALLER -->
+  <div id="labModal" class="modal-backdrop hidden"><div class="glass-card-strong modal-card wide">
+    <div class="head"><h2>Taller de Alicia</h2><button class="btn btn-primary btn-sm" id="btnCloseLab">Cerrar taller</button></div>
+    <div class="level-selector" id="labTabs"></div>
+    <div class="lab"><div class="svg-stage" id="labStage"></div><div class="side" id="labSide"></div></div>
+  </div></div>
+
+  <script>
+/*************************************************************************
+ * 1. UTILIDADES
+ *************************************************************************/
+const $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const fmt = n => String(Math.round(n * 100) / 100).replace(".", ",").replace(/^(-?\d{2,3})(\d{3})(?=,|$)/, "$1 $2");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("aliciaGeo_" + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("aliciaGeo_" + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+
+/*************************************************************************
+ * 2. MOTOR 3D: cuerpos que giran, se despliegan y se pliegan
+ *************************************************************************/
+const V3 = {
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  len: a => Math.hypot(a[0], a[1], a[2]),
+  norm(a) { const l = V3.len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  mean(ps) { return V3.mul(ps.reduce(V3.add, [0, 0, 0]), 1 / ps.length); }
+};
+// Giro de un punto alrededor de una arista (p, eje e)
+function rotAbout(pt, p, e, ang) {
+  const v = V3.sub(pt, p), c = Math.cos(ang), s = Math.sin(ang);
+  return V3.add(p, V3.add(V3.add(V3.mul(v, c), V3.mul(V3.cross(e, v), s)), V3.mul(e, V3.dot(e, v) * (1 - c))));
+}
+
+function finishSolid(s) {
+  const c = V3.mean(s.v);
+  s.v = s.v.map(p => V3.sub(p, c));
+  s.f = s.f.map(f => {
+    const n = V3.cross(V3.sub(s.v[f.i[1]], s.v[f.i[0]]), V3.sub(s.v[f.i[2]], s.v[f.i[1]]));
+    const i = V3.dot(n, V3.mean(f.i.map(k => s.v[k]))) < 0 ? f.i.slice().reverse() : f.i;
+    return { ...f, i, n: V3.norm(V3.dot(n, V3.mean(f.i.map(k => s.v[k]))) < 0 ? V3.mul(n, -1) : n) };
+  });
+  const map = new Map();
+  s.f.forEach((f, fi) => f.i.forEach((a, k) => {
+    const b = f.i[(k + 1) % f.i.length], key = Math.min(a, b) + "_" + Math.max(a, b);
+    if (!map.has(key)) map.set(key, { a: Math.min(a, b), b: Math.max(a, b), f: [] });
+    map.get(key).f.push(fi);
+  }));
+  s.e = [...map.values()];
+  s.e.forEach(e => e.smooth = !!s.round && e.f.every(fi => s.f[fi].kind === "lat"));
+  setTree(s);
+  return s;
+}
+function setTree(s) {
+  // orden de padres: cada cara cuelga de su cara vecina por una arista común
+  s.hinge = s.f.map(() => null);
+  s.order = [s.root];
+  const kids = new Map();
+  s.parent.forEach((p, i) => { if (p >= 0) { if (!kids.has(p)) kids.set(p, []); kids.get(p).push(i); } });
+  for (let q = 0; q < s.order.length; q++) for (const k of kids.get(s.order[q]) || []) {
+    const e = s.e.find(e => e.f.includes(k) && e.f.includes(s.order[q]));
+    const p = s.v[e.a], ax = V3.norm(V3.sub(s.v[e.b], p));
+    const nc = s.f[k].n, np = s.f[s.order[q]].n;
+    s.hinge[k] = { p, ax, ang: Math.atan2(V3.dot(V3.cross(nc, np), ax), V3.dot(nc, np)), par: s.order[q] };
+    s.order.push(k);
+  }
+  const n = s.f[s.root].n;
+  s.netPitch = Math.atan2(n[1], n[2]);
+}
+function prism(n, r, h, round) {
+  const v = [], f = [], par = [];
+  for (const y of [-h / 2, h / 2]) for (let i = 0; i < n; i++) {
+    const t = Math.PI / 2 - Math.PI / n + i * 2 * Math.PI / n;
+    v.push([r * Math.cos(t), y, r * Math.sin(t)]);
+  }
+  for (let i = 0; i < n; i++) {
+    f.push({ i: [i, (i + 1) % n, n + (i + 1) % n, n + i], kind: "lat" });
+    par.push(i === 0 ? -1 : i <= n / 2 ? i - 1 : (i + 1) % n);
+  }
+  f.push({ i: [...Array(n).keys()], kind: "base" }, { i: [...Array(n).keys()].map(i => n + i), kind: "base" });
+  par.push(0, 0);
+  return finishSolid({ v, f, parent: par, root: 0, round });
+}
+function pyramid(n, r, h, round) {
+  const v = [], f = [], par = [];
+  for (let i = 0; i < n; i++) {
+    const t = Math.PI / 2 - Math.PI / n + i * 2 * Math.PI / n;
+    v.push([r * Math.cos(t), -h / 2, r * Math.sin(t)]);
+  }
+  v.push([0, h / 2, 0]);
+  for (let i = 0; i < n; i++) {
+    f.push({ i: [i, (i + 1) % n, n], kind: "lat" });
+    par.push(round ? (i === 0 ? -1 : i <= n / 2 ? i - 1 : (i + 1) % n) : n);
+  }
+  f.push({ i: [...Array(n).keys()], kind: "base" });
+  par.push(round ? 0 : -1);
+  return finishSolid({ v, f, parent: par, root: round ? 0 : n, round });
+}
+function box(a, b, c) {
+  const s = prism(4, Math.SQRT1_2, 1);
+  return finishSolid({ v: s.v.map(p => [p[0] * a, p[1] * b, p[2] * c]), f: s.f, parent: s.parent, root: 0 });
+}
+const POLY_NAME = { 3: "triangular", 4: "cuadrangular", 5: "pentagonal", 6: "hexagonal", 8: "octogonal" };
+const SOLIDS = {
+  cubo: { name: "Cubo", make: () => box(1.5, 1.5, 1.5), c: 6, a: 12, v: 8, info: "Es un prisma especial: sus 6 caras son cuadrados iguales." },
+  ortoedro: { name: "Ortoedro (prisma rectangular)", make: () => box(2.2, 1.3, 1.1), c: 6, a: 12, v: 8, info: "Tiene la forma de una caja: 6 caras rectangulares, iguales de dos en dos." },
+  prisma3: { name: "Prisma triangular", make: () => prism(3, 0.95, 1.7), c: 5, a: 9, v: 6, info: "2 bases triangulares y 3 caras laterales rectangulares." },
+  prisma5: { name: "Prisma pentagonal", make: () => prism(5, 0.95, 1.6), c: 7, a: 15, v: 10, info: "2 bases pentagonales y 5 caras laterales rectangulares." },
+  prisma6: { name: "Prisma hexagonal", make: () => prism(6, 0.95, 1.6), c: 8, a: 18, v: 12, info: "2 bases hexagonales y 6 caras laterales rectangulares." },
+  piramide3: { name: "Pirámide triangular", make: () => pyramid(3, 1.15, 1.6), c: 4, a: 6, v: 4, info: "1 base triangular y 3 caras laterales triangulares. Si sus 4 caras son triángulos equiláteros iguales, es un tetraedro." },
+  piramide4: { name: "Pirámide cuadrangular", make: () => pyramid(4, 1.15, 1.6), c: 5, a: 8, v: 5, info: "1 base cuadrada y 4 caras laterales triangulares que se juntan en la cúspide." },
+  piramide5: { name: "Pirámide pentagonal", make: () => pyramid(5, 1.1, 1.6), c: 6, a: 10, v: 6, info: "1 base pentagonal y 5 caras laterales triangulares." },
+  piramide6: { name: "Pirámide hexagonal", make: () => pyramid(6, 1.1, 1.6), c: 7, a: 12, v: 7, info: "1 base hexagonal y 6 caras laterales triangulares." },
+  cilindro: { name: "Cilindro", make: () => prism(40, 0.72, 1.6, true), round: true, info: "Cuerpo redondo con 2 bases circulares. Su superficie lateral, al desplegarla, es un rectángulo." },
+  cono: { name: "Cono", make: () => pyramid(40, 0.8, 1.7, true), round: true, info: "Cuerpo redondo con 1 base circular y 1 vértice. Su superficie lateral desplegada es un sector circular." },
+  esfera: { name: "Esfera", sphere: true, round: true, info: "Cuerpo redondo sin caras planas, aristas ni vértices. No se puede desplegar en un plano sin deformarla." }
+};
+const COL = { lat: [167, 139, 250], base: [244, 114, 182], line: "#4c1d95" };
+
+class Viewer3D {
+  // opts: solid (clave), object (cuerpo ya creado), cubes:[l,a,h], t (0 cerrado, 1 desplegado), mark
+  constructor(host, opts = {}) {
+    this.cv = document.createElement("canvas");
+    this.cv.className = "viewer3d";
+    this.cv.setAttribute("role", "img");
+    this.cv.setAttribute("aria-label", "Figura 3D que se puede girar arrastrando");
+    host.appendChild(this.cv);
+    this.g = this.cv.getContext("2d");
+    this.yaw = 0.6; this.pitch = 0.42; this.t = opts.t || 0; this.goal = this.t;
+    this.gap = 0; this.mark = opts.mark || null; this.hidden = true;
+    this.spin = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.set(opts);
+    this.cv.addEventListener("pointerdown", e => { this.drag = [e.clientX, e.clientY]; this.spin = false; try { this.cv.setPointerCapture(e.pointerId); } catch (_) {} });
+    this.cv.addEventListener("pointermove", e => {
+      if (!this.drag) return;
+      this.yaw += (e.clientX - this.drag[0]) * 0.011;
+      this.pitch = clamp(this.pitch + (e.clientY - this.drag[1]) * 0.011, -1.5, 1.5);
+      this.drag = [e.clientX, e.clientY];
+    });
+    for (const n of ["pointerup", "pointercancel"]) this.cv.addEventListener(n, () => this.drag = null);
+    const loop = () => {
+      if (this.dead) return;
+      if (this.spin && !this.drag && this.t < 0.01) this.yaw += 0.006;
+      this.t += clamp(this.goal - this.t, -0.018, 0.018);
+      this.draw(); requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+  set(o) {
+    this.cubes = o.cubes || null; this.sphere = false; this.s = null;
+    if (o.object) this.s = o.object;
+    else if (o.solid) { const d = SOLIDS[o.solid]; if (d.sphere) this.sphere = true; else this.s = d.make(); }
+  }
+  fold(t) { this.goal = t; }
+  destroy() { this.dead = true; this.cv.remove(); }
+  rot(p, yaw, pitch) {
+    const x = p[0] * Math.cos(yaw) + p[2] * Math.sin(yaw), z = -p[0] * Math.sin(yaw) + p[2] * Math.cos(yaw);
+    return [x, p[1] * Math.cos(pitch) - z * Math.sin(pitch), p[1] * Math.sin(pitch) + z * Math.cos(pitch)];
+  }
+  draw() {
+    const cv = this.cv, g = this.g, d = Math.min(2, window.devicePixelRatio || 1);
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    g.lineJoin = "round"; g.lineCap = "round";
+    if (this.sphere) return this.drawSphere(w, h);
+    if (this.cubes) return this.drawCubes(w, h);
+    this.drawSolid(w, h);
+  }
+  path(ps) { const g = this.g; g.beginPath(); ps.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); }
+  shade(kind, n, a) {
+    const c = COL[kind], k = 0.78 + 0.3 * clamp(n[1] * 0.6 + n[2] * 0.5, -0.4, 1);
+    return `rgba(${c.map(x => Math.min(255, Math.round(x * k))).join(",")},${a})`;
+  }
+  line(a, b, w, dash, col) { const g = this.g; g.beginPath(); g.setLineDash(dash || []); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineWidth = w; g.strokeStyle = col || COL.line; g.stroke(); g.setLineDash([]); }
+  tag(p, n, col, W, H) {
+    const g = this.g, x = clamp(p[0], 14, W - 14), y = clamp(p[1], 14, H - 14);
+    g.beginPath(); g.arc(x, y, 12, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke();
+    g.fillStyle = "#fff"; g.font = "bold 13px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, x, y + 1);
+  }
+  drawSolid(w, h) {
+    const s = this.s, g = this.g, t = this.t, ease = t * t * (3 - 2 * t);
+    const yaw0 = Math.atan2(Math.sin(this.yaw), Math.cos(this.yaw));
+    const free = this.dragFree ? 1 : 1 - ease;
+    const yaw = yaw0 * free, pitch = this.pitch * free + s.netPitch * (1 - free);
+    // posiciones de cada cara
+    const pos = s.f.map(() => null);
+    if (t < 0.002) s.f.forEach((f, i) => pos[i] = f.i.map(k => s.v[k]));
+    else {
+      const chain = s.f.map(() => []);
+      for (const fi of s.order) {
+        const hg = s.hinge[fi];
+        if (hg) chain[fi] = [hg, ...chain[hg.par]];
+        pos[fi] = s.f[fi].i.map(k => chain[fi].reduce((p, hh) => rotAbout(p, hh.p, hh.ax, hh.ang * ease), s.v[k]));
+      }
+    }
+    const R = pos.map(ps => ps.map(p => this.rot(p, yaw, pitch)));
+    let c = [0, 0], sc;
+    const all = R.flat();
+    if (t < 0.002) sc = Math.min(w, h) / 2 / (Math.max(...s.v.map(V3.len)) * 1.18);
+    else {
+      const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const s0 = Math.min(w, h) / 2 / (Math.max(...s.v.map(V3.len)) * 1.18);
+      sc = Math.min(s0, w * 0.88 / (x1 - x0), h * 0.88 / (y1 - y0));
+      c = [(x0 + x1) / 2, (y0 + y1) / 2];
+    }
+    const P = p => [w / 2 + (p[0] - c[0]) * sc, h / 2 - (p[1] - c[1]) * sc];
+    const F = R.map(ps => ps.map(P));
+    const N = s.f.map((f, i) => { const r = R[i]; return V3.norm(V3.cross(V3.sub(r[1], r[0]), V3.sub(r[2], r[1]))); });
+    if (t < 0.002) {
+      const front = N.map(n => n[2] > 0.0001);
+      s.f.forEach((f, i) => { if (front[i]) { this.path(F[i]); g.fillStyle = this.shade(f.kind, N[i], s.round ? 1 : 0.82); g.fill(); if (f.i.length < 9 && s.round) { g.lineWidth = 1; g.strokeStyle = this.shade(f.kind, N[i], 1); g.stroke(); } } });
+      const V = s.v.map(p => P(this.rot(p, yaw, pitch)));
+      for (const e of s.e) {
+        const nf = e.f.filter(i => front[i]).length;
+        if (!e.smooth && nf === 0 && this.hidden) this.line(V[e.a], V[e.b], 1.8, [5, 5]);
+      }
+      for (const e of s.e) {
+        const nf = e.f.filter(i => front[i]).length;
+        if (e.smooth ? nf === 1 : nf > 0) this.line(V[e.a], V[e.b], 3);
+      }
+      if (!s.round) {
+        if (this.mark === "vertices") V.forEach((p, i) => this.tag(p, i + 1, "#be185d", w, h));
+        if (this.mark === "aristas") s.e.forEach((e, i) => this.tag([(V[e.a][0] + V[e.b][0]) / 2, (V[e.a][1] + V[e.b][1]) / 2], i + 1, "#5b21b6", w, h));
+        if (this.mark === "caras") F.forEach((ps, i) => { const m = ps.reduce((a, p) => [a[0] + p[0] / ps.length, a[1] + p[1] / ps.length], [0, 0]); this.tag(m, i + 1, front[i] ? "#047857" : "#64748b", w, h); });
+      }
+    } else {
+      const ord = s.f.map((_, i) => i).sort((a, b) => V3.mean(R[a])[2] - V3.mean(R[b])[2]);
+      for (const i of ord) {
+        const n = N[i][2] < 0 ? V3.mul(N[i], -1) : N[i];
+        this.path(F[i]); g.fillStyle = this.shade(s.f[i].kind, n, 0.95); g.fill();
+        if (!s.round) { g.lineWidth = 2.6; g.strokeStyle = COL.line; g.stroke(); }
+        else if (s.f[i].kind === "base") { g.lineWidth = 2.6; g.strokeStyle = COL.line; g.stroke(); }
+        else {
+          g.lineWidth = 1; g.strokeStyle = this.shade("lat", n, 0.95); g.stroke();
+          const idx = s.f[i].i;
+          idx.forEach((a, k) => {
+            const b = idx[(k + 1) % idx.length];
+            const e = s.e.find(e => e.a === Math.min(a, b) && e.b === Math.max(a, b));
+            const joined = e.f.some(q => s.hinge[q] && e.f.includes(s.hinge[q].par) && s.f[q].kind === "lat" && s.f[s.hinge[q].par].kind === "lat");
+            if (!joined) this.line(F[i][k], F[i][(k + 1) % idx.length], 2.6);
+          });
+        }
+      }
+    }
+  }
+  drawSphere(w, h) {
+    const g = this.g, r = Math.min(w, h) * 0.39, cx = w / 2, cy = h / 2;
+    const gr = g.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
+    gr.addColorStop(0, "#fdf2f8"); gr.addColorStop(0.5, "#c084fc"); gr.addColorStop(1, "#6d28d9");
+    g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fillStyle = gr; g.fill(); g.lineWidth = 3; g.strokeStyle = COL.line; g.stroke();
+    const ring = f => { let prev = null; for (let i = 0; i <= 72; i++) { const p = this.rot(f(i * Math.PI / 36), this.yaw, this.pitch); const q = [cx + p[0] * r, cy - p[1] * r, p[2]]; if (prev && (q[2] > 0 || i % 2)) this.line(prev, q, q[2] > 0 ? 2.4 : 1.2, null, q[2] > 0 ? "#fff" : "rgba(255,255,255,.5)"); prev = q; } };
+    ring(a => [Math.cos(a), 0, Math.sin(a)]); ring(a => [Math.cos(a), Math.sin(a), 0]);
+  }
+  drawCubes(w, h) {
+    const [L, A, H] = this.cubes, g = this.g, gap = this.gap;
+    const tot = H + gap * (H - 1), rad = Math.hypot(L, A, tot) / 2, sc = Math.min(w, h) / 2 / (rad * 1.12);
+    const P = p => { const r = this.rot(p, this.yaw, this.pitch); return [w / 2 + r[0] * sc, h / 2 - r[1] * sc]; };
+    const layers = [...Array(H).keys()]; if (this.pitch < 0) layers.reverse();
+    const x0 = -L / 2, z0 = -A / 2;
+    for (const k of gap > 0.01 ? layers : [-1]) {
+      const y0 = k < 0 ? -H / 2 : -tot / 2 + k * (1 + gap), hh = k < 0 ? H : 1;
+      const faces = [
+        [[x0, y0, z0], [L, 0, 0], [0, hh, 0], L, hh, [0, 0, -1]], [[x0, y0, -z0], [L, 0, 0], [0, hh, 0], L, hh, [0, 0, 1]],
+        [[x0, y0, z0], [0, 0, A], [0, hh, 0], A, hh, [-1, 0, 0]], [[-x0, y0, z0], [0, 0, A], [0, hh, 0], A, hh, [1, 0, 0]],
+        [[x0, y0, z0], [L, 0, 0], [0, 0, A], L, A, [0, -1, 0]], [[x0, y0 + hh, z0], [L, 0, 0], [0, 0, A], L, A, [0, 1, 0]]
+      ];
+      for (const [o, u, v, nu, nv, n] of faces) {
+        const rn = this.rot(n, this.yaw, this.pitch);
+        if (rn[2] <= 0.0001) continue;
+        const at = (a, b) => P(V3.add(o, V3.add(V3.mul(u, a), V3.mul(v, b))));
+        this.path([at(0, 0), at(1, 0), at(1, 1), at(0, 1)]);
+        g.fillStyle = this.shade(n[1] ? "base" : "lat", rn, 1); g.fill();
+        for (let i = 0; i <= nu; i++) this.line(at(i / nu, 0), at(i / nu, 1), i % nu ? 1.6 : 2.6);
+        for (let i = 0; i <= nv; i++) this.line(at(0, i / nv), at(1, i / nv), i % nv ? 1.6 : 2.6);
+      }
+    }
+  }
+}
+
+/*************************************************************************
+ * 3. CUBOS DESPLEGADOS: comprobar si 6 casillas forman un cubo
+ *************************************************************************/
+const DIRS = [[1, 0], [-1, 0], [0, -1], [0, 1]];
+function foldCells(cells) {
+  const has = new Set(cells.map(c => c.join())), neg = a => a.map(x => -x || 0);
+  const seen = new Map([[cells[0].join(), { n: [0, 0, 1], r: [1, 0, 0], u: [0, 1, 0], par: null }]]), q = [cells[0]];
+  while (q.length) {
+    const c = q.shift(), o = seen.get(c.join());
+    DIRS.forEach((d, i) => {
+      const nx = [c[0] + d[0], c[1] + d[1]], k = nx.join();
+      if (!has.has(k) || seen.has(k)) return;
+      const m = [{ n: o.r, r: neg(o.n), u: o.u }, { n: neg(o.r), r: o.n, u: o.u }, { n: o.u, r: o.r, u: neg(o.n) }, { n: neg(o.u), r: o.r, u: o.n }][i];
+      seen.set(k, { ...m, par: o.n }); q.push(nx);
+    });
+  }
+  const faces = [...seen.values()], ids = new Set(faces.map(f => f.n.join()));
+  return { ok: seen.size === cells.length && ids.size === cells.length, faces };
+}
+function cubeFromCells(cells) {
+  const { faces } = foldCells(cells), s = box(1.5, 1.5, 1.5);
+  const find = n => s.f.findIndex(f => V3.dot(f.n, n) > 0.9);
+  s.root = find([0, 0, 1]);
+  s.parent = s.f.map(() => -1);
+  faces.forEach(f => { if (f.par) s.parent[find(f.n)] = find(f.par); });
+  setTree(s);
+  return s;
+}
+const CUBE_NETS = [
+  [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2], [1, 3]], [[0, 0], [1, 0], [2, 0], [1, 1], [1, 2], [1, 3]],
+  [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [3, 2]], [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [3, 2]],
+  [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]], [[0, 0], [1, 0], [2, 0], [2, 1], [3, 1], [4, 1]]
+];
+
+/*************************************************************************
+ * 4. DIBUJOS 2D (SVG)
+ *************************************************************************/
+const S_ = 'fill="url(#gFill)" stroke="#5b21b6" stroke-width="4" stroke-linejoin="round"';
+function svgWrap(inner, vb = "0 0 320 240", label = "Dibujo de la figura") {
+  return `<svg class="fig" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label}">
+    <defs><linearGradient id="gFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#f9a8d4"/></linearGradient></defs>${inner}</svg>`;
+}
+const pts = a => a.map(p => p.map(x => Math.round(x * 10) / 10).join(",")).join(" ");
+const poly = (a, extra = S_) => `<polygon points="${pts(a)}" ${extra}/>`;
+const txt = (x, y, s, o = "") => `<text x="${x}" y="${y}" class="lbl" ${o}>${s}</text>`;
+const seg = (a, b, o = 'stroke="#db2777" stroke-width="3"') => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${o}/>`;
+const DASH = 'stroke="#be185d" stroke-width="2.5" stroke-dasharray="6,5"';
+function regPts(n, r = 88, cx = 160, cy = 120) {
+  const off = n % 2 ? -Math.PI / 2 : -Math.PI / 2 + Math.PI / n;
+  return [...Array(n).keys()].map(i => [cx + r * Math.cos(off + i * 2 * Math.PI / n), cy + r * Math.sin(off + i * 2 * Math.PI / n)]);
+}
+const FIG = {
+  reg: (n, o = {}) => {
+    const p = regPts(n); let ex = "";
+    if (o.axes) for (let i = 0; i < n; i++) { const a = (n % 2 ? -Math.PI / 2 : -Math.PI / 2 + Math.PI / n) + i * Math.PI / n; ex += seg([160 + 108 * Math.cos(a), 120 + 108 * Math.sin(a)], [160 - 108 * Math.cos(a), 120 - 108 * Math.sin(a)], DASH); }
+    if (o.diag) for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) if (!(i === 0 && j === n - 1)) ex += seg(p[i], p[j], 'stroke="#be185d" stroke-width="2"');
+    if (o.num) p.forEach((q, i) => { const r = p[(i + 1) % n], m = [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2]; ex += txt(160 + (m[0] - 160) * 1.22, 120 + (m[1] - 120) * 1.22 + 5, i + 1); });
+    return svgWrap(poly(p) + ex);
+  },
+  rect: (b, h, u = "cm", o = {}) => {
+    const k = Math.min(200 / b, 140 / h), w = b * k, a = h * k, x = 160 - w / 2 - 10, y = 112 - a / 2;
+    return svgWrap(poly([[x, y], [x + w, y], [x + w, y + a], [x, y + a]]) + (o.axes ? seg([160 - 10, y - 14], [150, y + a + 14], DASH) + seg([x - 14, 112], [x + w + 14, 112], DASH) : "") +
+      (o.plain ? "" : txt(x + w / 2, y + a + 26, `${fmt(b)} ${u}`) + txt(x + w + 10, 117, `${fmt(h)} ${u}`, 'style="text-anchor:start"')));
+  },
+  tri: (b, h) => { const k = Math.min(210 / b, 145 / h), w = b * k, a = h * k, x = 160 - w / 2, y = 112 + a / 2, t = x + w * 0.35; return svgWrap(poly([[x, y], [x + w, y], [t, y - a]]) + seg([t, y], [t, y - a], DASH) + `<path d="M${t},${y - 12}h12v12" fill="none" stroke="#be185d" stroke-width="2"/>` + txt(160, y + 26, `${b} cm`) + txt(t + 8, y - a / 2 + 14, `${h} cm`, 'style="text-anchor:start"')); },
+  romboide: (b, h, l) => { const k = Math.min(170 / b, 130 / h), w = b * k, a = h * k, s = 45, x = 140 - w / 2, y = 112 + a / 2; return svgWrap(poly([[x, y], [x + w, y], [x + w + s, y - a], [x + s, y - a]]) + seg([x + s, y], [x + s, y - a], DASH) + txt(x + w / 2, y + 26, `${b} cm`) + txt(x + s + 8, y - a / 2 + 5, `${h} cm`, 'style="text-anchor:start"') + txt(x + w + s / 2 + 12, y - a / 2 + 12, `${l} cm`, 'style="text-anchor:start"')); },
+  rombo: (D, d, lab = true) => { const k = Math.min(230 / D, 170 / d), a = D * k / 2, b = d * k / 2; return svgWrap(poly([[160 - a, 115], [160, 115 - b], [160 + a, 115], [160, 115 + b]]) + (lab ? seg([160 - a, 115], [160 + a, 115], DASH) + seg([160, 115 - b], [160, 115 + b], DASH) + txt(160 + a * 0.45, 108, `D = ${D} cm`) + txt(154, 115 + b * 0.55, `d = ${d} cm`, 'style="text-anchor:end"') : "")); },
+  trapecio: (B, b, h) => svgWrap(poly([[60, 185], [270, 185], [215, 60], [105, 60]]) + (B ? seg([105, 185], [105, 60], DASH) + txt(165, 211, `B = ${B} cm`) + txt(160, 50, `b = ${b} cm`) + txt(113, 128, `h = ${h} cm`, 'style="text-anchor:start"') : "")),
+  ele: (a, b, c, d) => { const k = 170 / Math.max(a, b), x = 65, y = 200; return svgWrap(poly([[x, y], [x + a * k, y], [x + a * k, y - d * k], [x + c * k, y - d * k], [x + c * k, y - b * k], [x, y - b * k]]) + seg([x, y - d * k], [x + c * k, y - d * k], DASH) + txt(x + a * k / 2, y + 24, `${a} cm`) + txt(x - 8, y - b * k / 2, `${b} cm`, 'style="text-anchor:end"') + txt(x + c * k / 2, y - b * k - 8, `${c} cm`) + txt(x + a * k + 8, y - d * k / 2 + 5, `${d} cm`, 'style="text-anchor:start"')); },
+  apotema: (n, l, ap) => { const p = regPts(n), i = p.reduce((m, q, j) => (q[1] + p[(j + 1) % n][1] > p[m][1] + p[(m + 1) % n][1] + 0.01 ? j : m), 0), m = [(p[i][0] + p[(i + 1) % n][0]) / 2, (p[i][1] + p[(i + 1) % n][1]) / 2]; return svgWrap(poly(p) + seg([160, 120], m, DASH) + txt(168, 165, `${fmt(ap)} cm`, 'style="text-anchor:start"') + txt(m[0], m[1] + 22, `${l} cm`)); },
+  triAng: (A, B, C) => { const a = A * Math.PI / 180, b = B * Math.PI / 180, h0 = Math.tan(a) * Math.tan(b) / (Math.tan(a) + Math.tan(b)), k = Math.min(230, 150 / h0), ap = [k * h0 / Math.tan(a), k * h0], x = 160 - k / 2, y = 120 + ap[1] / 2; return svgWrap(poly([[x, y], [x + k, y], [x + ap[0], y - ap[1]]]) + txt(x + 38, y - 8, A + "°") + txt(x + k - 38, y - 8, B + "°") + txt(x + ap[0], y - ap[1] + 42, C)); },
+  quadAng: (a, b, c) => svgWrap(poly([[60, 190], [255, 190], [225, 60], [100, 45]]) + txt(92, 180, a + "°") + txt(222, 180, b + "°") + txt(205, 84, c + "°") + txt(120, 76, "?")),
+  triRect: () => svgWrap(poly([[80, 40], [80, 195], [255, 195]]) + '<rect x="80" y="173" width="22" height="22" fill="none" stroke="#db2777" stroke-width="3"/>'),
+  angle: deg => { const a = deg * Math.PI / 180, r = 110, c = [160, 170]; return svgWrap(`<path d="M${c[0] + 34},${c[1]}A34,34 0 0,0 ${c[0] + 34 * Math.cos(a)},${c[1] - 34 * Math.sin(a)}" fill="none" stroke="#db2777" stroke-width="4"/>` + seg(c, [c[0] + r, c[1]], 'stroke="#5b21b6" stroke-width="5" stroke-linecap="round"') + seg(c, [c[0] + r * Math.cos(a), c[1] - r * Math.sin(a)], 'stroke="#5b21b6" stroke-width="5" stroke-linecap="round"')); },
+  circ: (kind, lab) => {
+    const c = `<circle cx="160" cy="118" r="88" ${kind === "linea" ? 'fill="none" stroke="#5b21b6" stroke-width="5"' : S_}/>`, dot = '<circle cx="160" cy="118" r="5" fill="#5b21b6"/>', L = 'stroke="#be185d" stroke-width="5" stroke-linecap="round"';
+    const x = { radio: seg([160, 118], [236, 74], L), diametro: seg([84, 162], [236, 74], L), cuerda: seg([90, 172], [236, 162], L), arco: `<path d="M84,74A88,88 0 0,1 236,74" fill="none" stroke="#be185d" stroke-width="9"/>` }[kind] || "";
+    return svgWrap(c + x + (kind === "linea" ? "" : dot) + (lab ? txt(160, 145, lab) : ""));
+  }
+};
+
+/*************************************************************************
+ * 5. ACTIVIDADES QUE SE TOCAN (para los retos y para el taller)
+ *    Cada una devuelve { check(), solve(), destroy() }
+ *************************************************************************/
+function svgStage(host, vb, label) {
+  host.insertAdjacentHTML("beforeend", svgWrap("", vb, label));
+  const svg = host.lastElementChild; svg.classList.add("touch");
+  const layer = document.createElementNS("http://www.w3.org/2000/svg", "g"); svg.appendChild(layer);
+  const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+  return { svg, layer, at };
+}
+// Arrastre: near(p) devuelve el asa elegida; move(asa, p) la mueve
+function dragOn(st, near, move) {
+  let h = null;
+  st.svg.addEventListener("pointerdown", e => { if (st.lock) return; h = near(st.at(e)); if (h !== null) { try { st.svg.setPointerCapture(e.pointerId); } catch (_) {} move(h, st.at(e)); } });
+  st.svg.addEventListener("pointermove", e => { if (h !== null && !st.lock) move(h, st.at(e)); });
+  for (const n of ["pointerup", "pointercancel"]) st.svg.addEventListener(n, () => h = null);
+}
+const knob = (x, y, r = 13) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#ec4899" stroke="#fff" stroke-width="3.5"/>`;
+const closest = (p, list, max = 60) => { let b = null, d = max; list.forEach((q, i) => { const k = Math.hypot(q[0] - p[0], q[1] - p[1]); if (k < d) { d = k; b = i; } }); return b; };
+function slider(host, label, min, max, val, on, step = 1) {
+  const l = document.createElement("label"); l.className = "slider";
+  l.innerHTML = `<span></span><input type="range" min="${min}" max="${max}" step="${step}" value="${val}">`;
+  const i = l.querySelector("input"), s = l.querySelector("span");
+  const up = () => { s.textContent = typeof label === "function" ? label(+i.value) : label; on(+i.value); };
+  i.oninput = up; host.appendChild(l); up();
+  return { set(v) { i.value = v; up(); }, get: () => +i.value, input: i };
+}
+
+const angName = a => a === 0 ? "nulo" : a < 90 ? "agudo" : a === 90 ? "recto" : a < 180 ? "obtuso" : "llano";
+
+/* --- Ángulos con transportador --- */
+function wAngle(host, o = {}) {
+  const st = svgStage(host, "0 0 360 230", "Ángulo que se abre arrastrando el punto rosa"), C = [180, 190], R = 150;
+  let a = o.start || 40; const step = o.step || 5;
+  const pt = (d, r) => [C[0] + r * Math.cos(d * Math.PI / 180), C[1] - r * Math.sin(d * Math.PI / 180)];
+  const draw = () => {
+    let s = `<path d="M${C[0] - R},${C[1]}A${R},${R} 0 0,1 ${C[0] + R},${C[1]}Z" fill="rgba(196,181,253,.3)" stroke="#8b5cf6" stroke-width="2"/>`;
+    for (let d = 0; d <= 180; d += 5) { s += seg(pt(d, R), pt(d, d % 10 ? R - 7 : R - 13), 'stroke="#6d28d9" stroke-width="1.6"'); if (d % 20 === 0) { const t = pt(d, R - 25); s += `<text x="${t[0]}" y="${t[1] + 4}" class="tick">${d}</text>`; } }
+    const m = pt(a, 42), e = pt(a, R - 45);
+    s += `<path d="M${C}L${C[0] + 42},${C[1]}A42,42 0 0,0 ${m}Z" fill="rgba(236,72,153,.35)"/>` + seg(C, [C[0] + R, C[1]], 'stroke="#4c1d95" stroke-width="5" stroke-linecap="round"') + seg(C, pt(a, R), 'stroke="#4c1d95" stroke-width="5" stroke-linecap="round"') + knob(...e);
+    if (o.read || st.lock) s += txt(180, 222, `${a}° · ángulo ${angName(a)}`);
+    st.layer.innerHTML = s;
+  };
+  dragOn(st, () => 0, (_, p) => { let d = Math.atan2(C[1] - p[1], p[0] - C[0]) * 180 / Math.PI; if (d < 0) d = d < -90 ? 180 : 0; a = clamp(Math.round(d / step) * step, 0, 180); draw(); });
+  draw();
+  return {
+    check: () => ({ ok: a === o.target, msg: `Has abierto un ángulo de ${a}°. Lee la escala desde el lado de la derecha, donde está el 0.` }),
+    solve() { a = o.target; st.lock = true; draw(); }, lock() { st.lock = true; draw(); }, destroy() { st.svg.remove(); }, setVal(v) { a = v; draw(); }
+  };
+}
+
+/* --- Geoplano --- */
+const d2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2;
+const crs = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+function polyInfo(P) {
+  const n = P.length, area = Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % n]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+  const L = P.map((p, i) => d2(p, P[(i + 1) % n]));
+  const turn = P.map((p, i) => crs(P[(i + n - 1) % n], p, P[(i + 1) % n]));
+  const o = { area, L, per: L.reduce((s, x) => s + Math.sqrt(x), 0) };
+  if (n === 3) {
+    if (!area) return { ...o, bad: true, name: "Los tres puntos están en línea: no hay triángulo" };
+    const s = L.slice().sort((a, b) => a - b);
+    o.ang = s[0] + s[1] === s[2] ? "rectángulo" : s[0] + s[1] > s[2] ? "acutángulo" : "obtusángulo";
+    o.sides = s[0] === s[1] || s[1] === s[2] ? "isósceles" : "escaleno";
+    o.name = `Triángulo ${o.ang} ${o.sides}`;
+    return o;
+  }
+  const cross = (a, b, c, d) => { const s = (x) => Math.sign(x); return s(crs(a, b, c)) !== s(crs(a, b, d)) && s(crs(c, d, a)) !== s(crs(c, d, b)); };
+  if (cross(P[0], P[1], P[2], P[3]) || cross(P[1], P[2], P[3], P[0])) return { ...o, bad: true, name: "Los lados se cruzan o se tocan: mueve un punto" };
+  if (turn.some(t => !t)) return { ...o, bad: true, name: "Hay tres puntos en línea: mueve uno" };
+  if (new Set(turn.map(Math.sign)).size > 1) return { ...o, k: "concavo", name: "Cuadrilátero cóncavo" };
+  const v = P.map((p, i) => [P[(i + 1) % 4][0] - p[0], P[(i + 1) % 4][1] - p[1]]), par = (a, b) => a[0] * b[1] === a[1] * b[0];
+  const p1 = par(v[0], v[2]), p2 = par(v[1], v[3]), right = v[0][0] * v[1][0] + v[0][1] * v[1][1] === 0, eq = L[0] === L[1];
+  o.k = p1 && p2 ? (right ? (eq ? "cuadrado" : "rectangulo") : eq ? "rombo" : "romboide") : p1 || p2 ? "trapecio" : "trapezoide";
+  o.name = { cuadrado: "Cuadrado", rectangulo: "Rectángulo", rombo: "Rombo", romboide: "Romboide", trapecio: "Trapecio (1 par de lados paralelos)", trapezoide: "Trapezoide (sin lados paralelos)" }[o.k];
+  return o;
+}
+function wGeo(host, o) {
+  const G = 38, M = 22, NX = 8, NY = 6, st = svgStage(host, `0 0 ${M * 2 + G * NX} ${M * 2 + G * NY + (o.read ? 0 : 0)}`, "Geoplano: arrastra los puntos rosas");
+  let P = o.pts.map(p => p.slice());
+  const xy = p => [M + p[0] * G, M + (NY - p[1]) * G];
+  const draw = () => {
+    let s = "";
+    for (let x = 0; x <= NX; x++) for (let y = 0; y <= NY; y++) { const q = xy([x, y]); s += `<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="#8b5cf6"/>`; }
+    st.layer.innerHTML = s + poly(P.map(xy), 'fill="rgba(249,168,212,.55)" stroke="#5b21b6" stroke-width="4" stroke-linejoin="round"') + P.map(p => knob(...xy(p))).join("");
+    if (o.on) o.on(polyInfo(P));
+  };
+  dragOn(st, p => closest(p, P.map(xy)), (i, p) => {
+    const q = [clamp(Math.round((p[0] - M) / G), 0, NX), clamp(NY - Math.round((p[1] - M) / G), 0, NY)];
+    if (P.some((r, j) => j !== i && r[0] === q[0] && r[1] === q[1])) return;
+    P[i] = q; draw();
+  });
+  draw();
+  return {
+    check: () => { const i = polyInfo(P); return { ok: !i.bad && o.test(i), msg: `Ahora tienes: ${i.name}.` }; },
+    solve() { P = o.sol.map(p => p.slice()); st.lock = true; draw(); }, lock() { st.lock = true; }, destroy() { st.svg.remove(); }, setPts(a) { P = a; draw(); }
+  };
+}
+
+/* --- Rectángulo en cuadrícula --- */
+function wRect(host, o) {
+  const G = 26, M = 16, NX = 12, NY = 8, st = svgStage(host, `0 0 ${M * 2 + G * NX} ${M * 2 + G * NY}`, "Cuadrícula: arrastra la esquina rosa del rectángulo");
+  let b = 3, h = 2;
+  const draw = () => {
+    let s = ""; const y0 = M + G * NY;
+    for (let x = 0; x <= NX; x++) s += seg([M + x * G, M], [M + x * G, y0], 'stroke="#c4b5fd" stroke-width="1.4"');
+    for (let y = 0; y <= NY; y++) s += seg([M, M + y * G], [M + NX * G, M + y * G], 'stroke="#c4b5fd" stroke-width="1.4"');
+    s += `<rect x="${M}" y="${y0 - h * G}" width="${b * G}" height="${h * G}" fill="rgba(236,72,153,.38)" stroke="#5b21b6" stroke-width="4"/>` + knob(M + b * G, y0 - h * G);
+    st.layer.innerHTML = s;
+    if (o.on) o.on(b, h);
+  };
+  dragOn(st, () => 0, (_, p) => { b = clamp(Math.round((p[0] - M) / G), 1, NX); h = clamp(Math.round((M + G * NY - p[1]) / G), 1, NY); draw(); });
+  draw();
+  return {
+    check: () => ({ ok: (o.area == null || b * h === o.area) && (o.per == null || 2 * (b + h) === o.per), msg: `Tu rectángulo mide ${b} × ${h}: su área es ${b * h} cm² y su perímetro ${2 * (b + h)} cm.` }),
+    solve() { [b, h] = o.sol; st.lock = true; draw(); }, lock() { st.lock = true; }, destroy() { st.svg.remove(); }, setVal(x, y) { b = x; h = y; draw(); }
+  };
+}
+
+/* --- Circunferencia: radio y desarrollo de su longitud --- */
+function wCircle(host, o = {}) {
+  const st = svgStage(host, "0 0 400 260", "Circunferencia: arrastra el punto rosa para cambiar el radio");
+  const k = o.roll ? 14 : 15; let r = o.start || 3, t = 0;
+  const draw = () => {
+    let s = ""; const rr = r * k;
+    if (o.roll) {
+      // rueda que gira sobre el suelo y deja marcada su longitud
+      const L = 2 * Math.PI * rr, sc = Math.min(1, 370 / (L + 2 * rr)), R = rr * sc, x0 = 12 + R, y0 = 205, x = x0 + L * sc * t, a = Math.PI / 2 + t * 2 * Math.PI;
+      s += seg([6, y0], [394, y0], 'stroke="#a78bfa" stroke-width="2"') + seg([x0, y0], [x, y0], 'stroke="#ec4899" stroke-width="7"') + `<circle cx="${x}" cy="${y0 - R}" r="${R}" fill="rgba(196,181,253,.5)" stroke="#5b21b6" stroke-width="4"/>` + seg([x, y0 - R], [x + R * Math.cos(a), y0 - R + R * Math.sin(a)], 'stroke="#be185d" stroke-width="4"') + `<circle cx="${x + R * Math.cos(a)}" cy="${y0 - R + R * Math.sin(a)}" r="6" fill="#ec4899"/>`;
+      for (let i = 1; i <= 3; i++) if (t * Math.PI >= i - 0.001) s += seg([x0 + i * 2 * R, y0 - 9], [x0 + i * 2 * R, y0 + 9], 'stroke="#4c1d95" stroke-width="3"') + txt(x0 + i * 2 * R, y0 + 28, i + (i > 1 ? " diámetros" : " diámetro"), 'style="font-size:13px"');
+    } else {
+      for (let i = 0; i <= 8; i++) s += seg([200 + i * k, 124], [200 + i * k, 136], 'stroke="#8b5cf6" stroke-width="2"') + `<text x="${200 + i * k}" y="152" class="tick">${i}</text>`;
+      s = `<circle cx="200" cy="130" r="${rr}" fill="rgba(196,181,253,.4)" stroke="#5b21b6" stroke-width="4"/>` + s + seg([200, 130], [200 + rr, 130], 'stroke="#be185d" stroke-width="4"') + '<circle cx="200" cy="130" r="5" fill="#5b21b6"/>' + knob(200 + rr, 130, 12);
+    }
+    st.layer.innerHTML = s; if (o.on) o.on(r, t);
+  };
+  if (!o.roll) dragOn(st, () => 0, (_, p) => { r = clamp(Math.round(Math.hypot(p[0] - 200, p[1] - 130) / k), 1, 8); draw(); });
+  draw();
+  return {
+    check: () => ({ ok: r === o.target, msg: `Tu circunferencia tiene ${r} cm de radio y ${2 * r} cm de diámetro.` }),
+    solve() { r = o.target; st.lock = true; draw(); }, lock() { st.lock = true; }, destroy() { st.svg.remove(); }, setR(v) { r = v; draw(); }, setT(v) { t = v; draw(); }
+  };
+}
+
+/* --- Completar el desarrollo del cubo --- */
+function wNet(host, o) {
+  const N = 6, G = 40, st = svgStage(host, "0 0 256 256", "Desarrollo plano incompleto: toca una casilla para añadir el cuadrado");
+  const minX = Math.min(...o.cells.map(c => c[0])), minY = Math.min(...o.cells.map(c => c[1])), maxX = Math.max(...o.cells.map(c => c[0])), maxY = Math.max(...o.cells.map(c => c[1]));
+  const ox = Math.floor((N - (maxX - minX + 1)) / 2) - minX, oy = Math.floor((N - (maxY - minY + 1)) / 2) - minY;
+  const base = o.cells.map(c => [c[0] + ox, c[1] + oy]); let sel = null;
+  const near = (x, y) => base.some(c => Math.abs(c[0] - x) + Math.abs(c[1] - y) === 1), isB = (x, y) => base.some(c => c[0] === x && c[1] === y);
+  const draw = () => {
+    let s = "";
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) {
+      const b = isB(x, y), on = sel && sel[0] === x && sel[1] === y;
+      if (b || on || near(x, y)) s += `<rect x="${8 + x * G}" y="${8 + y * G}" width="${G}" height="${G}" fill="${b ? "#c4b5fd" : on ? "#f9a8d4" : "rgba(255,255,255,.7)"}" stroke="${b || on ? "#4c1d95" : "#a78bfa"}" stroke-width="${b || on ? 3 : 1.5}" ${b || on ? "" : 'stroke-dasharray="5,4"'}/>`;
+    }
+    st.layer.innerHTML = s;
+  };
+  st.svg.addEventListener("pointerdown", e => { if (st.lock) return; const p = st.at(e), x = Math.floor((p[0] - 8) / G), y = Math.floor((p[1] - 8) / G); if (x >= 0 && y >= 0 && x < N && y < N && !isB(x, y) && near(x, y)) { sel = [x, y]; draw(); } });
+  draw();
+  let view = null;
+  const fold = () => { st.svg.style.display = "none"; view = new Viewer3D(host, { object: cubeFromCells([...base, sel]), t: 1 }); setTimeout(() => view && view.fold(0), 900); };
+  return {
+    check: () => sel ? { ok: foldCells([...base, sel]).ok, msg: "Al doblar por ahí, dos cuadrados quedarían uno encima del otro y faltaría una cara." } : { none: true, msg: "Toca primero una casilla punteada." },
+    solve() {
+      if (!sel || !foldCells([...base, sel]).ok) for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) if (!isB(x, y) && near(x, y) && foldCells([...base, [x, y]]).ok) sel = [x, y];
+      st.lock = true; fold();
+    }, lock() { this.solve(); }, destroy() { st.svg.remove(); if (view) view.destroy(); }, pick(c) { sel = c; draw(); }, base, near, isB
+  };
+}
+
+/* --- Prisma de cubitos --- */
+function wCubes(host, o) {
+  const v = new Viewer3D(host, { cubes: [2, 2, 1] }); v.spin = false; v.yaw = 0.62; v.pitch = 0.5;
+  const D = o.start ? o.start.slice() : [2, 2, 1], names = ["Largo", "Ancho", "Alto"], bar = document.createElement("div"); bar.className = "steppers";
+  const max = o.max || 6; let lock = false;
+  const draw = () => {
+    v.set({ cubes: D });
+    bar.innerHTML = names.map((n, i) => `<div class="stepper"><span>${n}</span><div><button type="button" data-i="${i}" data-d="-1" aria-label="Menos ${n.toLowerCase()}">−</button><b>${D[i]}</b><button type="button" data-i="${i}" data-d="1" aria-label="Más ${n.toLowerCase()}">+</button></div></div>`).join("");
+    if (o.on) o.on(D);
+  };
+  bar.onclick = e => { const b = e.target.closest("button"); if (!b || lock) return; const i = +b.dataset.i; D[i] = clamp(D[i] + +b.dataset.d, 1, max); draw(); };
+  host.appendChild(bar); draw();
+  return {
+    check: () => { const V = D[0] * D[1] * D[2]; return { ok: V === o.vol && (!o.high || D[2] === o.high), msg: `Tu prisma mide ${D.join(" × ")}: tiene ${V} cubitos y ${D[2]} de alto.` }; },
+    solve() { o.sol.forEach((x, i) => D[i] = x); lock = true; draw(); }, lock() { lock = true; }, destroy() { v.destroy(); bar.remove(); }, view: v, setD(a) { a.forEach((x, i) => D[i] = x); draw(); }
+  };
+}
+
+/* --- Clasificar: arrastrar o tocar ficha y después grupo --- */
+function wClass(host, o) {
+  const el = document.createElement("div"); el.className = "classify";
+  el.innerHTML = `<div class="bank" data-g="-1"></div><div class="groups" style="--n:${o.groups.length}">${o.groups.map((g, i) => `<div class="group" data-g="${i}"><b>${g}</b><div class="slot"></div></div>`).join("")}</div>`;
+  host.appendChild(el);
+  let sel = null, lock = false; const items = shuffle(o.items), nodes = [];
+  const place = (n, g) => { (g < 0 ? el.querySelector(".bank") : el.querySelectorAll(".slot")[g]).appendChild(n); n.dataset.at = g; };
+  items.forEach(it => {
+    const n = document.createElement("button"); n.type = "button"; n.className = "chip"; n.textContent = it[0]; n.dataset.ok = it[1]; nodes.push(n); place(n, -1);
+    let s = null, moved = false;
+    n.addEventListener("pointerdown", e => { if (lock) return; s = [e.clientX, e.clientY]; moved = false; try { n.setPointerCapture(e.pointerId); } catch (_) {} });
+    n.addEventListener("pointermove", e => { if (!s) return; const dx = e.clientX - s[0], dy = e.clientY - s[1]; if (Math.hypot(dx, dy) > 6) moved = true; if (moved) { n.classList.add("drag"); n.style.transform = `translate(${dx}px,${dy}px)`; } });
+    const end = e => {
+      if (!s) return; s = null; n.classList.remove("drag"); n.style.transform = "";
+      if (moved) { n.style.pointerEvents = "none"; const t = document.elementFromPoint(e.clientX, e.clientY); n.style.pointerEvents = ""; const g = t && t.closest && t.closest("[data-g]"); if (g && el.contains(g)) place(n, +g.dataset.g); mark(null); }
+    };
+    n.addEventListener("pointerup", end); n.addEventListener("pointercancel", end);
+    n.addEventListener("click", e => { e.stopPropagation(); if (lock || moved) { moved = false; return; } if (sel && sel !== n && n.dataset.at !== "-1") { place(sel, +n.dataset.at); return mark(null); } mark(sel === n ? null : n); });
+  });
+  const mark = n => { sel = n; nodes.forEach(x => x.classList.toggle("sel", x === n)); };
+  el.addEventListener("click", e => { const g = e.target.closest("[data-g]"); if (g && sel && !lock) { place(sel, +g.dataset.g); mark(null); } });
+  return {
+    check() { if (nodes.some(n => n.dataset.at === "-1")) return { none: true, msg: "Coloca todas las fichas antes de comprobar." }; const bad = nodes.filter(n => n.dataset.at !== n.dataset.ok).length; nodes.forEach(n => n.classList.toggle("bad", n.dataset.at !== n.dataset.ok)); return { ok: !bad, msg: `${bad === 1 ? "Hay 1 ficha" : `Hay ${bad} fichas`} en un grupo que no es el suyo (en rojo).` }; },
+    solve() { nodes.forEach(n => { n.classList.remove("bad"); n.classList.add("good"); place(n, +n.dataset.ok); }); lock = true; }, lock() { lock = true; }, destroy() { el.remove(); }, nodes, place
+  };
+}
+
+/* --- ¿Por qué funciona la fórmula del área? --- */
+function wWhy(host, o) {
+  const st = svgStage(host, "0 0 380 230", "Animación que explica la fórmula del área");
+  let { shape, b, h } = o, t = 0;
+  const f = [S_, 'fill="rgba(251,191,36,.55)" stroke="#92400e" stroke-width="3" stroke-linejoin="round"'];
+  const half = (tri, m, a) => `<g transform="rotate(${a * 180} ${m[0]} ${m[1]})">${poly(tri, f[1])}</g>`;
+  const draw = () => {
+    const k = Math.min(200 / b, 140 / h), B = b * k, H = h * k, x = shape === "rombo" ? 190 - B / 2 : 60, y = 185; let s = "", c = "";
+    if (shape === "rectangulo") {
+      const filled = Math.round(t * b * h);
+      for (let i = 0; i < b * h; i++) s += `<rect x="${x + (i % b) * k}" y="${y - (Math.floor(i / b) + 1) * k}" width="${k}" height="${k}" fill="${i < filled ? "#f9a8d4" : "#ede9fe"}" stroke="#7c3aed" stroke-width="1.5"/>`;
+      c = `${h} filas de ${b} cuadrados: ${b} × ${h} = ${b * h} cm²`;
+    } else if (shape === "romboide") {
+      const q = Math.min(B * 0.4, 60), T = [[x, y], [x + q, y], [x + q, y - H]];
+      s = poly([[x + q, y], [x + B, y], [x + B + q, y - H], [x + q, y - H]]) + `<g transform="translate(${B * t} 0)">${poly(T, f[1])}</g>` + seg([x + q, y], [x + q, y - H], DASH);
+      c = `Al mover el triángulo queda un rectángulo: ${b} × ${h} = ${b * h} cm²`;
+    } else if (shape === "triangulo") {
+      const T = [[x, y], [x + B, y], [x + B * 0.35, y - H]], m = [(T[1][0] + T[2][0]) / 2, (T[1][1] + T[2][1]) / 2];
+      s = half(T, m, t) + poly(T) + seg([T[2][0], y], T[2], DASH);
+      c = `Dos triángulos iguales forman un romboide: ${b} × ${h} : 2 = ${fmt(b * h / 2)} cm²`;
+    } else {
+      const X = [x, x + B / 2, x + B], Y = [y, y - H / 2, y - H], R = [[X[1], Y[0]], [X[2], Y[1]], [X[1], Y[2]], [X[0], Y[1]]], K = [[X[0], Y[0]], [X[2], Y[0]], [X[2], Y[2]], [X[0], Y[2]]];
+      s = `<rect x="${x}" y="${y - H}" width="${B}" height="${H}" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="6,5"/>` + poly(R);
+      [[0, 0, 3], [1, 1, 0], [2, 2, 1], [3, 3, 2]].forEach(([c0, a, b0]) => s += half([K[c0], R[a], R[b0]], [(R[a][0] + R[b0][0]) / 2, (R[a][1] + R[b0][1]) / 2], t));
+      c = `El rombo es la mitad del rectángulo ${b} × ${h}: ${b} × ${h} : 2 = ${fmt(b * h / 2)} cm²`;
+    }
+    st.layer.innerHTML = s + (shape === "rombo" ? "" : txt(x + B / 2, y + 22, `${b} cm`) + txt(x - 8, y - H / 2, `${h} cm`, 'style="text-anchor:end"'));
+    if (o.on) o.on(c, t);
+  };
+  let dead = false; draw();
+  return {
+    set(v) { Object.assign(o, v); ({ shape, b, h } = { shape, b, h, ...v }); draw(); }, setT(v) { t = v; draw(); },
+    play() { let q = 0; const go = () => { if (dead) return; q = Math.min(1, q + 0.012); t = q; draw(); if (q < 1) requestAnimationFrame(go); }; setTimeout(go, 700); },
+    destroy() { dead = true; st.svg.remove(); }
+  };
+}
+
+/*************************************************************************
+ * 6. BANCO DE RETOS
+ *    L: 1 = Repaso, 2 = 5.º, 3 = 6.º. Muchos cambian de números cada vez.
+ *************************************************************************/
+const TOPICS = {
+  fig: "Figuras planas", ang: "Ángulos y polígonos", area: "Perímetros y áreas",
+  circ: "Circunferencia y círculo", cuer: "Cuerpos y desarrollos", vol: "Volumen"
+};
+const COURSE = { 1: "Repaso", 2: "5.º", 3: "6.º" };
+const CHARACTERS = {
+  rabbit: { name: "Conejo Blanco", avatar: "🐇", says: ["¡Llego tarde, llego tarde! Ayúdame con esto antes de que den las cinco.", "Mi reloj no perdona. ¿Lo resolvemos deprisa y bien?", "Se me ha caído este problema por la madriguera…"] },
+  cheshire: { name: "Gato de Cheshire", avatar: "😸", says: ["Míralo desde todos los lados… incluso desde los que no se ven.", "Miauuu… Lo que parece no siempre es. Fíjate bien.", "Puedo desaparecer yo, pero no el problema."] },
+  hatter: { name: "Sombrerero Loco", avatar: "🎩", says: ["¡Feliz no-cumpleaños! Te regalo un problema.", "Ponte el sombrero de pensar, que empieza la merienda.", "¿Una taza de té y un poco de geometría?"] },
+  card: { name: "Soldado Naipe", avatar: "🃏", says: ["¡Alto! Para pasar hay que resolver el reto de la guardia.", "La Reina quiere sus jardines medidos con exactitud.", "Estamos pintando las rosas y nos falta un dato."] },
+  queen: { name: "Reina de Corazones", avatar: "👑", says: ["¡Que le corten los ángulos! ¿O sabes la respuesta?", "En mi castillo solo entra quien razona sus respuestas.", "Última prueba de la corte real. ¡Sin errores!"] }
+};
+const REG = { 3: "triángulo equilátero", 4: "cuadrado", 5: "pentágono", 6: "hexágono", 7: "heptágono", 8: "octógono" };
+// Opciones con números: la correcta y tres errores típicos sin repetir
+function nOpts(ok, wrong, unit = "") {
+  const set = [], add = v => { v = Math.round(v * 100) / 100; if (v > 0 && v !== ok && !set.includes(v) && set.length < 3) set.push(v); };
+  ok = Math.round(ok * 100) / 100;
+  wrong.forEach(add); [ok + 2, ok + 10, ok * 2, ok + 1, ok + 5].forEach(add);
+  return [ok, ...set].map(v => fmt(v) + (unit ? " " + unit : ""));
+}
+const triPts = [[1, 1], [6, 2], [3, 5]], quadPts = [[1, 1], [6, 1], [7, 4], [2, 5]];
+
+const BANK = [
+  // ---------- FIGURAS PLANAS ----------
+  { t: "fig", L: [1], g: () => { const n = pick([5, 6, 7, 8]); return { q: "¿Cómo se llama este polígono?", svg: FIG.reg(n), opts: [cap(REG[n]), ...shuffle([5, 6, 7, 8].filter(x => x !== n)).map(x => cap(REG[x]))], hint: "Cuenta sus lados uno a uno. Empieza siempre por el mismo vértice.", exp: `Tiene ${n} lados, por eso es un ${REG[n]}.`, expSvg: FIG.reg(n, { num: true }) }; } },
+  { t: "fig", L: [1, 2], g: () => ({ q: "¿Qué cumple siempre un cuadrado?", svg: FIG.reg(4), opts: ["4 lados iguales y 4 ángulos rectos", "Lados iguales de dos en dos y ningún ángulo recto", "4 lados iguales y 4 ángulos agudos", "4 ángulos rectos y 4 lados de distinta medida"], hint: "Piensa en sus lados y también en sus esquinas.", exp: "Un cuadrado tiene los 4 lados iguales y los 4 ángulos rectos. Si solo cumple una de las dos cosas, puede ser un rombo o un rectángulo." }) },
+  { t: "fig", L: [1, 2], g: () => ({ q: "¿Cuál de estas figuras NO es un polígono?", svg: "", big: "🃏 ⬡ △ ◯", opts: ["Círculo", "Trapecio", "Hexágono", "Rombo"], hint: "Un polígono está formado solo por segmentos rectos.", exp: "El círculo está limitado por una línea curva. Los polígonos tienen todos sus lados rectos." }) },
+  { t: "fig", L: [1, 2], g: () => ({ q: "Lleva cada figura a su grupo.", w: h => wClass(h, { groups: ["Triángulos", "Cuadriláteros", "Otros polígonos"], items: [["Escaleno", 0], ["Isósceles", 0], ["Trapecio", 1], ["Rombo", 1], ["Romboide", 1], ["Pentágono", 2], ["Octógono", 2]] }), hint: "Los triángulos tienen 3 lados y los cuadriláteros, 4.", exp: "Escaleno e isósceles son tipos de triángulo. Trapecio, rombo y romboide tienen 4 lados. Pentágono y octógono tienen 5 y 8." }) },
+  { t: "fig", L: [2, 3], g: () => { const n = pick([3, 4, 5, 6, 8]); return { q: `¿Cuántos ejes de simetría tiene un ${REG[n]}${n > 4 ? " regular" : ""}?`, svg: FIG.reg(n), opts: nOpts(n, n === 3 ? [1, 6, 2] : [n / 2 % 1 ? n - 1 : n / 2, n * 2, 1]), hint: "Imagina que lo doblas por la mitad. ¿De cuántas formas coinciden las dos partes?", exp: `En un polígono regular hay tantos ejes de simetría como lados: ${n}.`, expSvg: FIG.reg(n, { axes: true }) }; } },
+  { t: "fig", L: [2, 3], g: () => ({ q: "¿Cuántos ejes de simetría tiene un rectángulo que no es cuadrado?", svg: FIG.rect(7, 4, "", { plain: true }), opts: ["2", "4", "1", "Ninguno"], hint: "Prueba a doblar un folio por una diagonal. ¿Coinciden las dos partes?", exp: "Tiene 2: uno vertical y otro horizontal. Las diagonales no son ejes, porque al doblar por ellas las partes no coinciden.", expSvg: FIG.rect(7, 4, "", { plain: true, axes: true }) }) },
+  { t: "fig", L: [3], g: () => { const n = pick([5, 6, 8]), d = n * (n - 3) / 2; return { q: `¿Cuántas diagonales tiene en total un ${REG[n]}?`, svg: FIG.reg(n), opts: nOpts(d, [n, n * (n - 3), n - 3]), hint: `De cada vértice salen ${n - 3} diagonales, pero cada una une dos vértices.`, exp: `De cada vértice salen ${n - 3}. Son ${n} × ${n - 3} = ${n * (n - 3)}, y como cada diagonal se ha contado dos veces, ${n * (n - 3)} : 2 = ${d}.`, expSvg: FIG.reg(n, { diag: true }) }; } },
+  { t: "fig", L: [2, 3], g: () => ({ q: "Este rombo tiene los 4 lados iguales. ¿Es un polígono regular?", svg: FIG.rombo(9, 6, false), opts: ["No, porque sus ángulos no son todos iguales", "Sí, porque sus 4 lados son iguales", "Sí, porque es un paralelogramo", "No, porque le faltan ejes de simetría y vértices"], hint: "Un polígono regular debe cumplir dos condiciones, no una.", exp: "Para ser regular necesita lados iguales y también ángulos iguales. Este rombo tiene 2 ángulos agudos y 2 obtusos." }) },
+  { t: "fig", L: [2, 3], g: () => ({ q: "¿Qué frase es verdadera?", svg: FIG.reg(4), opts: ["Todo cuadrado es también un rectángulo", "Todo rectángulo es también un cuadrado", "Un cuadrado no es un paralelogramo", "Todo rombo es también un cuadrado"], hint: "Un rectángulo es un paralelogramo con 4 ángulos rectos. ¿Quién lo cumple?", exp: "El cuadrado tiene 4 ángulos rectos, así que es un rectángulo especial, con todos los lados iguales. Al revés no siempre se cumple." }) },
+  { t: "fig", L: [1, 2, 3], g: () => { const [k, n, sol] = pick([["rectangulo", "un rectángulo que no sea cuadrado", [[1, 1], [6, 1], [6, 4], [1, 4]]], ["trapecio", "un trapecio (solo 1 par de lados paralelos)", [[1, 1], [7, 1], [5, 4], [2, 4]]], ["cuadrado", "un cuadrado", [[2, 1], [6, 1], [6, 5], [2, 5]]]]); return { q: `Arrastra los puntos hasta formar ${n}.`, w: h => wGeo(h, { pts: quadPts, test: i => i.k === k, sol }), hint: "Usa los puntos de la cuadrícula para comparar direcciones y medidas.", exp: `Aquí tienes un ejemplo de ${n}. Hay muchos más.` }; } },
+
+  // ---------- ÁNGULOS Y POLÍGONOS ----------
+  { t: "ang", L: [1, 2, 3], g: l => { const a = l < 3 ? pick([30, 40, 50, 60, 70, 110, 120, 130, 140, 150]) : pick([25, 35, 65, 75, 105, 115, 135, 155]); return { q: `Arrastra el punto rosa hasta abrir un ángulo de ${a}°.`, w: h => wAngle(h, { target: a, start: 90, step: l < 3 ? 10 : 5 }), hint: a < 90 ? "Es agudo: se abre menos que un ángulo recto." : "Es obtuso: se abre más que un ángulo recto.", exp: `Así se ve un ángulo de ${a}°. Se cuenta desde el 0, que está a la derecha.` }; } },
+  { t: "ang", L: [1, 2], g: () => { const [a, n] = pick([[45, "Agudo"], [60, "Agudo"], [90, "Recto"], [120, "Obtuso"], [145, "Obtuso"], [180, "Llano"]]); return { q: "¿Qué tipo de ángulo es?", svg: FIG.angle(a), opts: [n, ...["Agudo", "Recto", "Obtuso", "Llano"].filter(x => x !== n)], hint: "Compáralo con la esquina de un folio, que mide 90°.", exp: `Mide ${a}°. Agudo: menos de 90°. Recto: 90°. Obtuso: entre 90° y 180°. Llano: 180°.` }; } },
+  { t: "ang", L: [2, 3], g: () => { const a = pick([40, 50, 55, 60, 65, 70]), b = pick([45, 50, 60, 70, 75].filter(x => x !== a)), c = 180 - a - b; return { q: "¿Cuánto mide el ángulo que falta?", svg: FIG.triAng(a, b, "?"), opts: nOpts(c, [360 - a - b, a + b, 90 - Math.min(a, b), c + 10], "°").map(s => s.replace(" °", "°")), hint: "Los tres ángulos de un triángulo suman siempre lo mismo que un ángulo llano.", exp: `Los ángulos de un triángulo suman 180°. ${a} + ${b} = ${a + b}, y de ${a + b} a 180 van ${c}°.`, expSvg: FIG.triAng(a, b, c + "°") }; } },
+  { t: "ang", L: [3], g: () => { const a = 65, b = pick([70, 75, 80]), c = pick([100, 105, 110]), d = 360 - a - b - c; return { q: "Los ángulos de un cuadrilátero suman 360°. ¿Cuánto mide el que falta?", svg: FIG.quadAng(a, b, c), opts: nOpts(d, [d + 10, d - 10, a + b, 90], "°").map(s => s.replace(" °", "°")), hint: "Suma los tres que conoces y mira cuánto falta hasta 360.", exp: `${a} + ${b} + ${c} = ${a + b + c}. De ${a + b + c} a 360 van ${d}°.` }; } },
+  { t: "ang", L: [1, 2, 3], g: () => { const [s, n] = pick([["5 cm, 5 cm y 8 cm", "Isósceles"], ["6 cm, 6 cm y 6 cm", "Equilátero"], ["4 cm, 6 cm y 7 cm", "Escaleno"], ["7 cm, 4 cm y 7 cm", "Isósceles"]]); return { q: `Un triángulo tiene lados de ${s}. ¿Qué tipo es según sus lados?`, svg: "", big: "△", opts: [n, ...["Equilátero", "Isósceles", "Escaleno"].filter(x => x !== n), "Rectángulo"], hint: "Fíjate en cuántos lados miden lo mismo: tres, dos o ninguno.", exp: "Equilátero: 3 lados iguales. Isósceles: 2 lados iguales. Escaleno: los 3 distintos. «Rectángulo» clasifica por ángulos, no por lados." }; } },
+  { t: "ang", L: [1, 2], g: () => ({ q: "¿Qué tipo de triángulo es según sus ángulos?", svg: FIG.triRect(), opts: ["Rectángulo", "Acutángulo", "Obtusángulo", "Equilátero"], hint: "Mira la marca rosa de la esquina.", exp: "La marca cuadrada indica un ángulo de 90°. Un triángulo con un ángulo recto es rectángulo." }) },
+  { t: "ang", L: [1, 2, 3], g: () => { const [n, f, sol] = pick([["rectángulo", i => i.ang === "rectángulo", [[1, 1], [6, 1], [1, 5]]], ["obtusángulo", i => i.ang === "obtusángulo", [[1, 1], [4, 1], [7, 4]]], ["isósceles", i => i.sides === "isósceles", [[1, 1], [5, 1], [3, 5]]]]); return { q: `Arrastra los puntos hasta formar un triángulo ${n}.`, w: h => wGeo(h, { pts: triPts, test: f, sol }), hint: { rectángulo: "Haz que dos lados sigan las líneas de la cuadrícula: una horizontal y otra vertical.", obtusángulo: "Necesitas un ángulo que se abra más que la esquina de un folio.", isósceles: "Coloca un vértice justo encima de la mitad del lado contrario." }[n], exp: `Aquí tienes un ejemplo de triángulo ${n}. Hay muchos más.` }; } },
+  { t: "ang", L: [2, 3], g: () => ({ q: "¿Cuántos pares de lados paralelos tiene un trapecio?", svg: FIG.trapecio(), opts: ["1 par", "2 pares", "Ninguno", "4 pares"], hint: "Prolonga los lados con la imaginación. ¿Cuáles no se cortarían nunca?", exp: "Solo son paralelas sus dos bases. Con 2 pares sería un paralelogramo, y sin ninguno, un trapezoide." }) },
+  { t: "ang", L: [2, 3], g: () => { const [k, n, sol] = pick([["rombo", "un rombo que no sea cuadrado", [[4, 0], [6, 3], [4, 6], [2, 3]]], ["romboide", "un romboide", [[1, 1], [5, 1], [7, 4], [3, 4]]]]); return { q: `Arrastra los puntos hasta formar ${n}.`, w: h => wGeo(h, { pts: quadPts, test: i => i.k === k, sol }), hint: k === "rombo" ? "Prueba con las diagonales: una vertical y otra horizontal, cortándose por la mitad." : "Dos lados horizontales iguales y los otros dos inclinados igual.", exp: `Aquí tienes ${n}. Los lados opuestos son paralelos.` }; } },
+  { t: "ang", L: [3], g: () => { const c = Math.random() < 0.5, a = pick(c ? [25, 35, 40, 65] : [35, 70, 115, 140]), T = c ? 90 : 180; return { q: `¿Cuánto mide el ángulo ${c ? "complementario" : "suplementario"} de ${a}°?`, svg: FIG.angle(a), opts: nOpts(T - a, [(c ? 180 : 360) - a, a, T - a + 10], "°").map(s => s.replace(" °", "°")), hint: "Complementarios suman 90°. Suplementarios suman 180°.", exp: `${c ? "Complementarios: suman 90°" : "Suplementarios: suman 180°"}. De ${a} a ${T} van ${T - a}°.` }; } },
+
+  // ---------- PERÍMETROS Y ÁREAS ----------
+  { t: "area", L: [1, 2], g: () => { const b = rnd(6, 12), h = rnd(3, 5); return { q: "¿Cuál es el perímetro de este rectángulo?", svg: FIG.rect(b, h), opts: nOpts(2 * (b + h), [b * h, b + h, 2 * b + h], "cm"), hint: "El perímetro es lo que mide todo el borde: hay que recorrer los 4 lados.", exp: `Sumamos los 4 lados: ${b} + ${h} + ${b} + ${h} = ${2 * (b + h)} cm.` }; } },
+  { t: "area", L: [1, 2], g: () => { const b = rnd(6, 12), h = rnd(3, 5); return { q: "¿Cuál es el área de este rectángulo?", svg: FIG.rect(b, h), opts: nOpts(b * h, [2 * (b + h), b + h, b * h + b], "cm²"), hint: "El área son los cuadrados de 1 cm que caben dentro.", exp: `Área = base × altura = ${b} × ${h} = ${b * h} cm².`, why: { shape: "rectangulo", b, h } }; } },
+  { t: "area", L: [2, 3], g: () => { const b = pick([6, 8, 10, 12]), h = pick([3, 4, 5, 7]); return { q: "¿Cuál es el área de este triángulo?", svg: FIG.tri(b, h), opts: nOpts(b * h / 2, [b * h, b + h, 2 * (b + h)], "cm²"), hint: "Dos triángulos iguales a este forman un romboide.", exp: `Área = base × altura : 2 = ${b} × ${h} : 2 = ${b * h} : 2 = ${b * h / 2} cm².`, why: { shape: "triangulo", b, h } }; } },
+  { t: "area", L: [2, 3], g: () => { const b = rnd(6, 10), h = rnd(3, 5), l = h + 1; return { q: "¿Cuál es el área de este romboide?", svg: FIG.romboide(b, h, l), opts: nOpts(b * h, [b * l, 2 * (b + l), b * h / 2], "cm²"), hint: "La altura es la línea discontinua, no el lado inclinado.", exp: `Área = base × altura = ${b} × ${h} = ${b * h} cm². El lado de ${l} cm no se usa para el área.`, why: { shape: "romboide", b, h } }; } },
+  { t: "area", L: [3], g: () => { const D = pick([8, 10, 12]), d = pick([4, 5, 6]); return { q: "¿Cuál es el área de este rombo?", svg: FIG.rombo(D, d), opts: nOpts(D * d / 2, [D * d, D + d, 2 * (D + d)], "cm²"), hint: "Imagina el rectángulo que lo rodea. ¿Qué parte ocupa el rombo?", exp: `Área = D × d : 2 = ${D} × ${d} : 2 = ${D * d / 2} cm².`, why: { shape: "rombo", b: D, h: d } }; } },
+  { t: "area", L: [3], g: () => { const b = pick([4, 6]), B = b + pick([4, 6]), h = pick([4, 5, 6]), A = (B + b) * h / 2; return { q: "¿Cuál es el área de este trapecio?", svg: FIG.trapecio(B, b, h), opts: nOpts(A, [(B + b) * h, B * h, b * h], "cm²"), hint: "Suma las dos bases antes de multiplicar por la altura. ¿Y después?", exp: `Área = (B + b) × h : 2 = (${B} + ${b}) × ${h} : 2 = ${B + b} × ${h} : 2 = ${A} cm².` }; } },
+  { t: "area", L: [1, 2], g: () => { const [A, sol] = pick([[12, [4, 3]], [18, [6, 3]], [20, [5, 4]], [24, [6, 4]], [30, [6, 5]]]); return { q: `Construye un rectángulo de ${A} cm² de área.`, w: h => wRect(h, { area: A, sol }), hint: `Busca dos números que multiplicados den ${A}.`, exp: `Por ejemplo, ${sol[0]} × ${sol[1]} = ${A} cm².` }; } },
+  { t: "area", L: [2, 3], g: () => { const [b, h] = pick([[6, 4], [8, 3], [5, 4], [9, 2], [7, 5], [10, 3]]); return { q: `Construye un rectángulo de ${b * h} cm² de área y ${2 * (b + h)} cm de perímetro.`, w: x => wRect(x, { area: b * h, per: 2 * (b + h), sol: [b, h] }), hint: `La base y la altura juntas suman la mitad del perímetro: ${b + h} cm.`, exp: `${b} × ${h} = ${b * h} cm² y 2 × (${b} + ${h}) = ${2 * (b + h)} cm. Rectángulos con la misma área pueden tener distinto perímetro.` }; } },
+  { t: "area", L: [2, 3], g: () => { const l = rnd(4, 9); return { q: `Un cuadrado tiene ${4 * l} cm de perímetro. ¿Cuál es su área?`, svg: FIG.reg(4), opts: nOpts(l * l, [4 * l, 16 * l, l * 2], "cm²"), hint: "Primero averigua cuánto mide cada lado.", exp: `Lado: ${4 * l} : 4 = ${l} cm. Área: ${l} × ${l} = ${l * l} cm².` }; } },
+  { t: "area", L: [3], g: () => { const a = pick([8, 9, 10]), b = pick([6, 7]), c = 4, d = 3, A = a * d + c * (b - d); return { q: "¿Cuál es el área total de esta figura?", svg: FIG.ele(a, b, c, d), opts: nOpts(A, [a * b, a * d + c * b, a + b + c + d], "cm²"), hint: "Divídela en dos rectángulos por la línea discontinua.", exp: `Abajo: ${a} × ${d} = ${a * d}. Arriba: ${c} × (${b} − ${d}) = ${c} × ${b - d} = ${c * (b - d)}. Total: ${A} cm².` }; } },
+  { t: "area", L: [3], g: () => { const [n, l, ap] = pick([[6, 4, 3.5], [8, 5, 6], [5, 6, 4.1]]), P = n * l; return { q: `¿Cuál es el área de este ${REG[n]} regular? La línea discontinua es la apotema.`, svg: FIG.apotema(n, l, ap), opts: nOpts(P * ap / 2, [P * ap, P, l * ap], "cm²"), hint: "Área = perímetro × apotema : 2.", exp: `Perímetro: ${n} × ${l} = ${P} cm. Área: ${P} × ${fmt(ap)} : 2 = ${fmt(P * ap / 2)} cm² (la apotema está redondeada).` }; } },
+
+  // ---------- CIRCUNFERENCIA Y CÍRCULO ----------
+  { t: "circ", L: [1, 2], g: () => { const c = Math.random() < 0.5; return { q: c ? "Solo vemos la línea, sin relleno. ¿Cómo se llama?" : "Vemos la línea y todo su interior. ¿Cómo se llama esta figura plana?", svg: FIG.circ(c ? "linea" : "x"), opts: c ? ["Circunferencia", "Círculo", "Esfera", "Radio"] : ["Círculo", "Circunferencia", "Esfera", "Cilindro"], hint: "Piensa en un aro y en una moneda.", exp: "La circunferencia es la línea, como un aro. El círculo es la superficie de dentro, como una moneda." }; } },
+  { t: "circ", L: [1, 2, 3], g: () => { const [k, n] = pick([["radio", "Radio"], ["diametro", "Diámetro"], ["cuerda", "Cuerda"], ["arco", "Arco"]]); return { q: "¿Qué elemento está marcado en rosa?", svg: FIG.circ(k), opts: [n, ...["Radio", "Diámetro", "Cuerda", "Arco"].filter(x => x !== n)], hint: "¿Pasa por el centro? ¿Es una línea recta o curva?", exp: "Radio: del centro al borde. Diámetro: de borde a borde pasando por el centro. Cuerda: de borde a borde sin pasar por el centro. Arco: un trozo de la circunferencia." }; } },
+  { t: "circ", L: [1, 2], g: () => { const r = rnd(3, 12), d = Math.random() < 0.5; return { q: d ? `El radio mide ${r} cm. ¿Cuánto mide el diámetro?` : `El diámetro mide ${2 * r} cm. ¿Cuánto mide el radio?`, svg: FIG.circ(d ? "radio" : "diametro"), opts: d ? nOpts(2 * r, [r, r + 2, r * 3], "cm") : nOpts(r, [4 * r, 2 * r, r + 1], "cm"), hint: "El diámetro son dos radios en línea recta.", exp: d ? `Diámetro = 2 × radio = 2 × ${r} = ${2 * r} cm.` : `Radio = diámetro : 2 = ${2 * r} : 2 = ${r} cm.` }; } },
+  { t: "circ", L: [1, 2, 3], g: () => { const r = rnd(4, 8); return { q: `Arrastra el punto rosa hasta que la circunferencia tenga ${2 * r} cm de diámetro.`, w: h => wCircle(h, { target: r, start: 2 }), hint: "La regla del dibujo mide el radio, no el diámetro.", exp: `Si el diámetro es ${2 * r} cm, el radio es la mitad: ${r} cm.` }; } },
+  { t: "circ", L: [2, 3], g: () => { const d = pick([4, 5, 10, 20]); return { q: `¿Cuánto mide, aproximadamente, una circunferencia de ${d} cm de diámetro? (π ≈ 3,14)`, svg: FIG.circ("diametro", `${d} cm`), opts: nOpts(3.14 * d, [6.28 * d, 3 + d, 1.57 * d], "cm"), hint: "La circunferencia mide un poco más de 3 veces su diámetro.", exp: `Longitud = π × diámetro ≈ 3,14 × ${d} = ${fmt(3.14 * d)} cm.`, roll: d / 2 }; } },
+  { t: "circ", L: [2, 3], g: () => ({ q: "Rodeas un plato con una cuerda. ¿Cuántas veces cabe el diámetro del plato en esa cuerda?", svg: FIG.circ("diametro"), opts: ["Un poco más de 3 veces", "Exactamente 2 veces", "Exactamente 4 veces", "Depende del tamaño del plato"], hint: "Compruébalo en casa con un vaso y un hilo.", exp: "Siempre cabe unas 3,14 veces, sea el plato grande o pequeño. Ese número es π (pi).", roll: 3 }) },
+  { t: "circ", L: [3], g: () => { const r = pick([2, 3, 5, 10]); return { q: `¿Cuál es el área de un círculo de ${r} cm de radio? (π ≈ 3,14)`, svg: FIG.circ("radio"), opts: nOpts(3.14 * r * r, [6.28 * r, 3.14 * r, 12.56 * r * r], "cm²"), hint: "Área = π × radio × radio.", exp: `Área ≈ 3,14 × ${r} × ${r} = 3,14 × ${r * r} = ${fmt(3.14 * r * r)} cm².` }; } },
+  { t: "circ", L: [3], g: () => { const v = pick([10, 20, 100]); return { q: `Una rueda tiene 1 m de diámetro. ¿Cuántos metros avanza en ${v} vueltas? (π ≈ 3,14)`, svg: FIG.circ("diametro", "1 m"), opts: nOpts(3.14 * v, [v, 6.28 * v, 1.57 * v], "m"), hint: "En cada vuelta avanza lo mismo que mide su borde.", exp: `En 1 vuelta avanza 3,14 × 1 = 3,14 m. En ${v} vueltas: 3,14 × ${v} = ${fmt(3.14 * v)} m.`, roll: 3 }; } },
+
+  // ---------- CUERPOS Y DESARROLLOS ----------
+  { t: "cuer", L: [1, 2], g: () => { const k = pick(["prisma3", "prisma5", "prisma6", "piramide4", "piramide5", "cilindro", "cono"]); return { q: "Gira la figura con el dedo. ¿Qué cuerpo geométrico es?", solid: k, opts: [k, ...shuffle(["prisma3", "prisma5", "prisma6", "piramide3", "piramide4", "piramide5", "cilindro", "cono"].filter(x => x !== k)).slice(0, 3)].map(x => SOLIDS[x].name), hint: "¿Tiene dos bases iguales o acaba en punta? ¿Qué forma tiene la base (en rosa)?", exp: `Es: ${SOLIDS[k].name.toLowerCase()}. ${SOLIDS[k].info}` }; } },
+  { t: "cuer", L: [1, 2, 3], g: l => { const k = pick(l < 2 ? ["cubo", "prisma3", "piramide4"] : ["prisma3", "prisma5", "prisma6", "piramide4", "piramide5", "piramide6"]), s = SOLIDS[k], w = pick(["caras", "aristas", "vertices"]), n = { caras: s.c, aristas: s.a, vertices: s.v }[w]; return { q: `Gira la figura. ¿Cuántas ${w}`.replace("Cuántas vertices", "Cuántos vértices") + ` tiene ${k === "cubo" ? "el cubo" : (k[1] === "r" ? "el " : "la ") + s.name.toLowerCase()}?${w === "caras" ? " Cuenta también las bases." : ""}`, solid: k, opts: nOpts(n, [s.c, s.a, s.v, n - 1, n + 1].filter(x => x !== n)), hint: "Las líneas discontinuas son las aristas que quedan detrás.", exp: `Tiene ${s.c} caras, ${s.a} aristas y ${s.v} vértices. En la figura están numerados: gírala y compruébalo.`, mark: w }; } },
+  { t: "cuer", L: [1, 2], g: () => ({ q: "Lleva cada cuerpo a su grupo.", w: h => wClass(h, { groups: ["Prismas", "Pirámides", "Cuerpos redondos"], items: [["Cubo", 0], ["Caja de zapatos", 0], ["Tienda de campaña triangular", 0], ["Pirámide de Egipto", 1], ["Tetraedro", 1], ["Lata de refresco", 2], ["Balón", 2]] }), hint: "Los prismas tienen 2 bases iguales. Las pirámides tienen 1 base y acaban en punta.", exp: "El cubo y la caja son prismas; la tienda es un prisma triangular tumbado. El tetraedro es una pirámide triangular. La lata es un cilindro y el balón, una esfera." }) },
+  { t: "cuer", L: [1, 2, 3], g: () => { const k = pick(["prisma3", "prisma5", "piramide4", "piramide5", "cilindro", "cono"]); return { q: "Este es un desarrollo plano. ¿Qué cuerpo se forma al doblarlo?", solid: k, flat: true, opts: [k, ...shuffle(["prisma3", "prisma5", "prisma6", "piramide3", "piramide4", "piramide5", "cilindro", "cono"].filter(x => x !== k)).slice(0, 3)].map(x => SOLIDS[x].name), hint: "Busca primero las bases (en rosa) y mira qué forma tienen las demás caras.", exp: `Se forma: ${SOLIDS[k].name.toLowerCase()}. ${SOLIDS[k].info}`, foldUp: true }; } },
+  { t: "cuer", L: [2, 3], g: () => { for (;;) { const net = pick(CUBE_NETS), i = rnd(0, 5), cells = net.filter((_, j) => j !== i); if (foldCells(cells).ok) return { q: "Falta un cuadrado para poder montar un cubo. Toca la casilla donde lo añadirías.", w: h => wNet(h, { cells }), hint: "Imagina que doblas el papel. ¿Qué cara del cubo se queda sin tapar?", exp: "Con ese cuadrado, las 6 caras se cierran sin que ninguna se repita. Hay más de una casilla posible en muchos desarrollos." }; } } },
+  { t: "cuer", L: [3], g: () => { const [k, c, v] = pick([["prisma5", 7, 10], ["prisma6", 8, 12], ["piramide6", 7, 7], ["piramide5", 6, 6]]), a = c + v - 2; return { q: `Un poliedro tiene ${c} caras y ${v} vértices. ¿Cuántas aristas tiene? (caras + vértices = aristas + 2)`, solid: k, opts: nOpts(a, [c + v, c + v + 2, a - 1]), hint: "Es la relación de Euler. Suma caras y vértices, y después piensa qué te sobra.", exp: `${c} + ${v} = ${c + v}, y ${c + v} − 2 = ${a} aristas.`, mark: "aristas" }; } },
+  { t: "cuer", L: [2, 3], g: () => { const [q, k] = pick([["Tengo una base pentagonal y todas mis caras laterales son triángulos.", "piramide5"], ["Tengo dos bases triangulares y tres caras laterales rectangulares.", "prisma3"], ["Tengo 12 vértices y dos bases iguales.", "prisma6"], ["Tengo 5 caras y 8 aristas.", "piramide4"], ["Tengo un solo vértice y una base que es un círculo.", "cono"]]); return { q: `Adivina quién soy: «${q}»`, svg: "", big: "❓", opts: [k, ...shuffle(["piramide5", "prisma3", "prisma6", "piramide4", "cono", "prisma5"].filter(x => x !== k)).slice(0, 3)].map(x => SOLIDS[x].name), hint: "Decide primero si es prisma, pirámide o cuerpo redondo.", exp: `Soy: ${SOLIDS[k].name.toLowerCase()}. ${SOLIDS[k].info}`, expSolid: k }; } },
+  { t: "cuer", L: [3], g: () => { const [f, k] = pick([["un rectángulo alrededor de uno de sus lados", "cilindro"], ["un triángulo rectángulo alrededor de un cateto", "cono"], ["un semicírculo alrededor de su diámetro", "esfera"]]); return { q: `Si hacemos girar ${f}, ¿qué cuerpo se forma?`, svg: "", big: "🌀", opts: [k, ...["cilindro", "cono", "esfera", "prisma3"].filter(x => x !== k)].map(x => SOLIDS[x].name), hint: "Piensa en una puerta giratoria: ¿qué espacio ocupa al dar la vuelta?", exp: `Al girar se forma: ${SOLIDS[k].name.toLowerCase()}. Los cuerpos que se forman girando se llaman cuerpos de revolución.`, expSolid: k }; } },
+  { t: "cuer", L: [1, 2], g: () => ({ q: "¿Qué bases y qué vértices tiene un cono?", solid: "cono", opts: ["1 base circular y 1 vértice", "2 bases circulares y ningún vértice", "1 base circular y ningún vértice", "1 base triangular y 3 vértices"], hint: "Gíralo para verlo por debajo.", exp: "El cono se apoya en un círculo y acaba en una punta: 1 base y 1 vértice." }) },
+
+  // ---------- VOLUMEN ----------
+  { t: "vol", L: [1, 2], g: () => { const d = [rnd(2, 4), rnd(2, 3), rnd(2, 3)], V = d[0] * d[1] * d[2]; return { q: "¿Cuántos cubitos forman este prisma? No tiene huecos. Puedes girarlo.", cubes: d, opts: nOpts(V, [2 * (d[0] * d[1] + d[0] * d[2] + d[1] * d[2]), d[0] * d[1] + d[0] * d[2] + d[1] * d[2], V - d[0]]), hint: "Cuenta los cubitos de una capa y después cuántas capas hay.", exp: `Cada capa tiene ${d[0]} × ${d[1]} = ${d[0] * d[1]} cubitos. Hay ${d[2]} capas: ${d[0] * d[1]} × ${d[2]} = ${V}.`, layers: true }; } },
+  { t: "vol", L: [1, 2, 3], g: () => { const [V, h, sol] = pick([[12, 2, [3, 2, 2]], [24, 2, [4, 3, 2]], [24, 3, [4, 2, 3]], [30, 2, [5, 3, 2]], [36, 3, [4, 3, 3]], [40, 2, [5, 4, 2]]]); return { q: `Construye un prisma de ${V} cubitos que tenga ${h} de alto.`, w: x => wCubes(x, { vol: V, high: h, sol }), hint: `Si hay ${h} capas, ¿cuántos cubitos tiene cada una?`, exp: `Cada capa debe tener ${V} : ${h} = ${V / h} cubitos. Por ejemplo, ${sol[0]} × ${sol[1]} = ${V / h}.` }; } },
+  { t: "vol", L: [2, 3], g: () => { const d = [rnd(3, 6), rnd(2, 4), rnd(2, 4)], V = d[0] * d[1] * d[2]; return { q: `Una caja mide ${d[0]} cm de largo, ${d[1]} cm de ancho y ${d[2]} cm de alto. ¿Cuál es su volumen?`, cubes: d, opts: nOpts(V, [d[0] + d[1] + d[2], 2 * (d[0] * d[1] + d[0] * d[2] + d[1] * d[2]), d[0] * d[1] + d[2]], "cm³"), hint: "Largo por ancho te da una capa. Falta contar las capas.", exp: `Volumen = largo × ancho × alto = ${d[0]} × ${d[1]} × ${d[2]} = ${d[0] * d[1]} × ${d[2]} = ${V} cm³.`, layers: true }; } },
+  { t: "vol", L: [3], g: () => { const a = pick([2, 3, 4, 5]); return { q: `¿Cuál es el volumen de un cubo de ${a} cm de arista?`, cubes: [a, a, a], opts: nOpts(a ** 3, [a * 3, a * a, 6 * a * a], "cm³"), hint: "Largo, ancho y alto miden lo mismo.", exp: `Volumen = arista × arista × arista = ${a} × ${a} × ${a} = ${a ** 3} cm³.`, layers: true }; } },
+  { t: "vol", L: [3], g: () => { const d = [rnd(3, 5), rnd(2, 3), rnd(3, 6)], V = d[0] * d[1] * d[2]; return { q: `Una caja tiene ${V} cm³ de volumen. Mide ${d[0]} cm de largo y ${d[1]} cm de ancho. ¿Cuál es su altura?`, svg: "", big: "📦", opts: nOpts(d[2], [d[0] * d[1], d[2] + 2, d[2] - 1], "cm"), hint: "¿Cuántas capas hacen falta para llegar a ese volumen?", exp: `Cada capa tiene ${d[0]} × ${d[1]} = ${d[0] * d[1]} cm³. ${V} : ${d[0] * d[1]} = ${d[2]} cm de altura.`, expCubes: d }; } },
+  { t: "vol", L: [3], g: () => { const [a, b, c] = pick([[50, 20, 30], [40, 20, 25], [50, 40, 30]]), V = a * b * c; return { q: `Un acuario mide ${a} cm × ${b} cm × ${c} cm. ¿Cuántos litros caben? (1 000 cm³ = 1 L)`, svg: "", big: "🐠", opts: nOpts(V / 1000, [V / 100, a + b + c, V / 10000], "L"), hint: "Calcula primero el volumen en cm³.", exp: `${a} × ${b} × ${c} = ${fmt(V)} cm³. Entre 1 000: ${V / 1000} litros.` }; } },
+  { t: "vol", L: [3], g: () => { const A = pick([12, 15, 20]), h = pick([4, 5, 10]); return { q: `La base de un prisma triangular tiene ${A} cm² de área y el prisma mide ${h} cm de alto. ¿Cuál es su volumen?`, solid: "prisma3", opts: nOpts(A * h, [A * h / 2, A + h, A * 3], "cm³"), hint: "Vale para cualquier prisma: área de la base por altura.", exp: `Volumen = área de la base × altura = ${A} × ${h} = ${A * h} cm³. El 2 del triángulo ya se usó al calcular el área de la base.` }; } }
+];
+function cap(s) { return s[0].toUpperCase() + s.slice(1); }
+function makeChallenge(topic, level, seen) {
+  const list = shuffle(BANK.filter(b => b.t === topic && b.L.includes(level)));
+  const unseen = list.filter(b => !seen.has(b));
+  const src = unseen[0] || list[0]; seen.add(src);
+  const c = src.g(level); c.t = topic; c.src = src;
+  if (c.opts) { const ok = c.opts[0]; c.opts = shuffle(c.opts); c.answer = c.opts.indexOf(ok); }
+  return c;
+}
+
+/*************************************************************************
+ * 7. AUDIO
+ *************************************************************************/
+const AudioSys = {
+  ctx: null, muted: false,
+  init() {
+    if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+    if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+  },
+  tone(freq, dur, type = "sine", vol = 0.12, slide = null) {
+    if (this.muted) return;
+    this.init(); if (!this.ctx) return;
+    const t = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, t);
+    if (slide) osc.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    gain.gain.setValueAtTime(vol, t); gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain); gain.connect(this.ctx.destination); osc.start(t); osc.stop(t + dur);
+  },
+  jump() { this.tone(320, 0.16, "triangle", 0.13, 640); },
+  coin() { this.tone(880, 0.08, "sine", 0.11); setTimeout(() => this.tone(1320, 0.14, "sine", 0.1), 70); },
+  bump() { this.tone(180, 0.12, "square", 0.08, 95); },
+  correct() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.tone(f, 0.18, "triangle", 0.13), i * 80)); },
+  wrong() { this.tone(240, 0.22, "triangle", 0.1, 170); },
+  victory() { [523, 659, 784, 659, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, "triangle", 0.14), i * 110)); }
+};
+
+/*************************************************************************
+ * 8. CONFIGURACIÓN Y ESTADO
+ *************************************************************************/
+const TEAM_COLORS = ["#7c3aed", "#db2777", "#0284c7", "#059669", "#d97706", "#dc2626"];
+const DEFAULT_TEAM_NAMES = ["Sombrereros", "Gatos Cheshire", "Conejos Blancos", "Reinas de Corazones", "Orugas Sabias", "Naipes Dorados"];
+const PTS = { first: 20, second: 10, hint: 5, key: 2 };
+
+const cfg = Object.assign({
+  mode: "equipos", level: 2, group: "", topics: Object.keys(TOPICS), timer: 90, turn: "auto",
+  nTeams: 6, rounds: 2, total: 10, names: DEFAULT_TEAM_NAMES.slice(), members: Array(6).fill(""), solo: "", solo2: "", pin: ""
+}, store.get("cfg", {}));
+let records = store.get("records", []), notes = store.get("notes", {});
+const saveCfg = () => store.set("cfg", cfg);
+
+const state = {
+  running: false, paused: false, activeTeam: 0, keysGot: 0, teams: [], slots: [], solved: 0, gameId: "", seen: new Set(),
+  cur: null, particles: [], confetti: []
+};
+const splitNames = s => String(s || "").split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+
+function buildSetup() {
+  $("modeSel").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === cfg.mode));
+  $("levelSelector").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === cfg.level));
+  $("topicSel").innerHTML = Object.entries(TOPICS).map(([k, n]) => `<label class="check"><input type="checkbox" value="${k}" ${cfg.topics.includes(k) ? "checked" : ""}>${n}</label>`).join("");
+  $("timerSelect").value = cfg.timer; $("turnModeSelect").value = cfg.turn; $("groupInput").value = cfg.group;
+  $("nTeams").value = cfg.nTeams; $("rounds").value = cfg.rounds; $("total").value = cfg.total; $("solo").value = cfg.solo; $("solo2").value = cfg.solo2;
+  $("onlyTeams").classList.toggle("hidden", cfg.mode !== "equipos");
+  $("onlySolo").classList.toggle("hidden", cfg.mode === "equipos");
+  $("turnWrap").classList.toggle("hidden", cfg.mode !== "equipos");
+  $("solo2Wrap").classList.toggle("hidden", cfg.mode !== "pareja");
+  renderTeamInputs();
+}
+function renderTeamInputs() {
+  $("teamsEditGrid").innerHTML = "";
+  for (let i = 0; i < cfg.nTeams; i++) {
+    const w = document.createElement("div"); w.className = "team-input-wrap"; w.style.setProperty("--team-color", TEAM_COLORS[i]);
+    w.innerHTML = `<input class="input-field" maxlength="22" aria-label="Nombre del equipo ${i + 1}" value="${esc(cfg.names[i])}"><input class="input-field small" aria-label="Alumnado del equipo ${i + 1}" placeholder="Alumnado: 1, 2, 3… o iniciales" value="${esc(cfg.members[i])}">`;
+    const [n, m] = w.querySelectorAll("input");
+    n.oninput = () => { cfg.names[i] = n.value.trim() || DEFAULT_TEAM_NAMES[i]; saveCfg(); };
+    m.oninput = () => { cfg.members[i] = m.value; saveCfg(); };
+    $("teamsEditGrid").appendChild(w);
+  }
+}
+const seg2 = (id, fn) => $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (b) { fn(b.dataset.v); saveCfg(); buildSetup(); } });
+seg2("modeSel", v => cfg.mode = v); seg2("levelSelector", v => cfg.level = +v);
+$("topicSel").onchange = e => { const t = [...$("topicSel").querySelectorAll("input:checked")].map(i => i.value); if (!t.length) { e.target.checked = true; showToast("Deja marcado al menos un contenido"); return; } cfg.topics = t; saveCfg(); };
+[["timerSelect", "timer", 1], ["turnModeSelect", "turn"], ["groupInput", "group"], ["nTeams", "nTeams", 1], ["rounds", "rounds", 1], ["total", "total", 1], ["solo", "solo"], ["solo2", "solo2"]].forEach(([id, k, num]) => {
+  $(id).addEventListener("input", () => { cfg[k] = num ? +$(id).value : $(id).value.trim(); saveCfg(); if (id === "nTeams") renderTeamInputs(); });
+});
+
+/*************************************************************************
+ * 9. MUNDO DE PLATAFORMAS
+ *************************************************************************/
+const canvas = $("gameCanvas"), ctx = canvas.getContext("2d");
+let W = 1280, H = 720, SC = 1, DPR = 1, GY = 600, WORLD = 3400;
+function resizeCanvas() {
+  const w = innerWidth, h = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
+  SC = Math.min(h / 720, w / 640); W = w / SC; H = h / SC; GY = H - 120;
+  canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
+  $("fx").width = w; $("fx").height = h;
+}
+addEventListener("resize", () => { const above = GY - player.y; resizeCanvas(); player.y = GY - above; });
+
+const keys = { left: false, right: false, jump: false };
+const player = { x: 120, y: 200, w: 42, h: 58, vx: 0, vy: 0, facing: 1, grounded: false, walk: 0 };
+const camera = { x: 0 };
+let platforms = [], blocks = [], coins = [], npcs = [], decor = [];
+const SEG = 330;
+
+// Un reto por tramo. Las alturas se guardan respecto al suelo (dy) para que girar la pantalla no descoloque nada.
+function buildWorld(n) {
+  platforms = []; blocks = []; coins = []; npcs = []; decor = []; WORLD = 420 + n * SEG + 260;
+  const who = ["rabbit", "cheshire", "hatter", "card"]; let k = 0;
+  for (let i = 0; i < n; i++) {
+    const x = 420 + i * SEG;
+    if (i === n - 1 || i % 3 === 2) {
+      const id = i === n - 1 ? "queen" : who[k++ % 4];
+      npcs.push({ id, slot: i, x, base: x, range: id === "queen" ? 20 : 60, speed: id === "queen" ? 0.4 : 1, dir: 1, dy: 0 });
+    } else {
+      const high = i % 3 === 0;
+      if (high) platforms.push({ x: x - 60, dy: -112, w: 170 }); else platforms.push({ x: x + 120, dy: -140, w: 130 });
+      blocks.push({ slot: i, x, dy: high ? -230 : -170, w: 56, h: 52, bump: 0 });
+    }
+    coins.push({ x: x - 150, dy: -90 - (i % 3) * 45, bob: i }, { x: x + 185, dy: i % 3 === 1 ? -185 : -85, bob: i * 2 });
+    decor.push({ x: x - 100, type: i % 2 ? "pipe" : "flower" });
+  }
+}
+const slotOf = o => state.slots[o.slot];
+
+function step() {
+  if (!state.running || state.paused) return;
+  if (keys.left) { player.vx = -5.4; player.facing = -1; player.walk += 0.22; }
+  else if (keys.right) { player.vx = 5.4; player.facing = 1; player.walk += 0.22; }
+  else player.vx *= 0.8;
+  if (keys.jump && player.grounded) { player.vy = -14.2; player.grounded = false; AudioSys.jump(); }
+  player.vy += 0.65; player.x = clamp(player.x + player.vx, 10, WORLD - player.w - 20); player.y += player.vy; player.grounded = false;
+  if (player.y + player.h >= GY) { player.y = GY - player.h; player.vy = 0; player.grounded = true; }
+  for (const p of platforms) {
+    const y = GY + p.dy;
+    if (player.vy >= 0 && player.x + player.w - 8 > p.x && player.x + 8 < p.x + p.w && player.y + player.h >= y && player.y + player.h - player.vy <= y + 18) { player.y = y - player.h; player.vy = 0; player.grounded = true; }
+  }
+  for (const b of blocks) {
+    b.bump *= 0.82; const y = GY + b.dy;
+    if (player.vy < 0 && player.x + player.w > b.x + 4 && player.x < b.x + b.w - 4 && player.y <= y + b.h && player.y >= y + b.h - 24) {
+      player.vy = 2; b.bump = 14; AudioSys.bump();
+      if (!slotOf(b).solved) { openChallenge(b.slot, pick(Object.keys(CHARACTERS))); return; }
+    }
+  }
+  for (const c of coins) {
+    c.bob += 0.06;
+    if (!c.got && Math.hypot(player.x + 21 - c.x, player.y + 29 - (GY + c.dy + Math.sin(c.bob) * 6)) < 36) {
+      c.got = true; state.keysGot++; state.teams[state.activeTeam].score += PTS.key; AudioSys.coin(); updateHUD(); sparkle(c.x, GY + c.dy);
+    }
+  }
+  const now = Date.now() * 0.004;
+  for (const n of npcs) {
+    n.x += n.speed * n.dir; if (n.x > n.base + n.range) n.dir = -1; if (n.x < n.base - n.range) n.dir = 1;
+    if (n.id === "cheshire") n.dy = -60 + Math.sin(now) * 14; if (n.id === "hatter") n.dy = -Math.abs(Math.sin(now * 1.2)) * 24;
+  }
+  camera.x += (clamp(player.x - W * 0.36, 0, Math.max(0, WORLD - W)) - camera.x) * 0.1;
+  state.particles = state.particles.filter(p => { p.x += p.vx; p.y += p.vy; return --p.life > 0; });
+}
+function sparkle(x, y) { for (let i = 0; i < 10; i++) state.particles.push({ x, y, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.8) * 6, life: 24 + Math.random() * 14 }); }
+const nearNpc = n => Math.hypot(player.x + 21 - n.x, player.y + 29 - (GY + n.dy - 30)) < 115;
+function tryInteract() {
+  if (!state.running || state.paused) return;
+  const n = npcs.find(nearNpc);
+  if (!n) return showToast("Acércate a un personaje o salta debajo de un bloque ?");
+  if (slotOf(n).solved) showToast(`${CHARACTERS[n.id].name}: «Mi reto ya está hecho. ¡Sigue tu camino!»`); else openChallenge(n.slot, n.id);
+}
+
+function render() {
+  const c = ctx, gy = GY; c.setTransform(DPR * SC, 0, 0, DPR * SC, 0, 0); c.textBaseline = "alphabetic"; c.textAlign = "center";
+  const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#a78bfa"); sky.addColorStop(0.45, "#e9d5ff"); sky.addColorStop(1, "#fbcfe8");
+  c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  c.save(); c.translate(W * 0.78 - camera.x * 0.04, H * 0.32); c.fillStyle = "rgba(255,255,255,.55)"; c.beginPath(); c.arc(0, 0, 68, 0, 7); c.fill(); c.strokeStyle = "#f59e0b"; c.lineWidth = 5; c.stroke();
+  c.beginPath(); c.moveTo(0, -40); c.lineTo(0, 0); c.lineTo(28, 12); c.stroke(); c.restore();
+  c.fillStyle = "#c4b5fd"; c.beginPath(); const off = camera.x * 0.2 % 200; c.moveTo(-off - 200, H); c.lineTo(-off - 200, gy - 50);
+  for (let x = -off - 200; x < W + 200; x += 200) c.quadraticCurveTo(x + 100, gy - 170, x + 200, gy - 50);
+  c.lineTo(W + 400, H); c.fill();
+  c.save(); c.translate(-camera.x, 0);
+  for (const d of decor) {
+    if (d.type === "pipe") { c.fillStyle = "#10b981"; c.fillRect(d.x, gy - 68, 56, 68); c.fillStyle = "#34d399"; c.fillRect(d.x - 6, gy - 82, 68, 18); c.strokeStyle = "#065f46"; c.lineWidth = 2.5; c.strokeRect(d.x - 6, gy - 82, 68, 18); }
+    else { c.strokeStyle = "#059669"; c.lineWidth = 4; c.beginPath(); c.moveTo(d.x, gy); c.lineTo(d.x, gy - 44); c.stroke(); c.fillStyle = "#ec4899"; c.beginPath(); c.arc(d.x, gy - 48, 12, 0, 7); c.fill(); c.fillStyle = "#fef08a"; c.beginPath(); c.arc(d.x, gy - 48, 5, 0, 7); c.fill(); }
+  }
+  const cx = WORLD - 230; c.fillStyle = "#fff"; c.strokeStyle = "#db2777"; c.lineWidth = 4; c.fillRect(cx, gy - 210, 140, 210); c.strokeRect(cx, gy - 210, 140, 210);
+  c.fillStyle = "#be185d"; c.beginPath(); c.moveTo(cx - 12, gy - 210); c.lineTo(cx + 70, gy - 285); c.lineTo(cx + 152, gy - 210); c.fill();
+  c.fillStyle = "#1e1b4b"; c.beginPath(); c.arc(cx + 70, gy - 42, 34, Math.PI, 0); c.lineTo(cx + 104, gy); c.lineTo(cx + 36, gy); c.fill();
+  c.textAlign = "center"; c.font = "bold 42px sans-serif"; c.fillStyle = "#ef4444"; c.fillText("♥", cx + 70, gy - 128);
+  c.fillStyle = "#6d28d9"; c.fillRect(0, gy, WORLD, H - gy); c.fillStyle = "#10b981"; c.fillRect(0, gy, WORLD, 18);
+  for (const p of platforms) {
+    const y = gy + p.dy; c.fillStyle = "#fef3c7"; c.fillRect(p.x + p.w * 0.4, y + 18, p.w * 0.2, -p.dy - 18); c.fillStyle = "#ec4899"; c.beginPath(); c.roundRect(p.x, y, p.w, 24, 14); c.fill();
+    c.fillStyle = "rgba(255,255,255,.85)"; for (let i = 18; i < p.w - 10; i += 34) { c.beginPath(); c.arc(p.x + i, y + 11, 6, 0, 7); c.fill(); }
+  }
+  for (const b of blocks) {
+    const ok = slotOf(b).solved, y = gy + b.dy - b.bump; c.fillStyle = ok ? "#94a3b8" : "#f59e0b"; c.strokeStyle = ok ? "#475569" : "#92400e"; c.lineWidth = 3.5; c.beginPath(); c.roundRect(b.x, y, b.w, b.h, 10); c.fill(); c.stroke();
+    c.fillStyle = "#fff"; c.font = "bold 28px sans-serif"; c.fillText(ok ? "✓" : "?", b.x + b.w / 2, y + 36);
+  }
+  for (const k of coins) if (!k.got) { const y = gy + k.dy + Math.sin(k.bob) * 6; c.font = "26px sans-serif"; c.fillStyle = "#92400e"; c.fillText("🗝️", k.x, y + 9); }
+  for (const n of npcs) {
+    const y = gy + n.dy; c.font = "46px sans-serif"; c.fillStyle = "#1e1b4b"; c.fillText(CHARACTERS[n.id].avatar, n.x, y - 8);
+    if (!slotOf(n).solved) { c.fillStyle = "#fff"; c.beginPath(); c.roundRect(n.x - 17, y - 84, 34, 27, 9); c.fill(); c.fillStyle = "#7c3aed"; c.font = "bold 18px sans-serif"; c.fillText("?", n.x, y - 64); }
+    if (state.running && nearNpc(n)) { c.fillStyle = "#1e1b4b"; c.beginPath(); c.roundRect(n.x - 56, y - 120, 112, 28, 14); c.fill(); c.fillStyle = "#fff"; c.font = "bold 14px sans-serif"; c.fillText("Pulsa E o 💬", n.x, y - 101); }
+  }
+  drawAlice(c);
+  c.fillStyle = "#f59e0b"; for (const p of state.particles) { c.beginPath(); c.arc(p.x, p.y, 4, 0, 7); c.fill(); }
+  c.restore();
+  if (state.running && !state.paused) {
+    // Flecha hacia el reto pendiente más cercano si no se ve en pantalla
+    const pend = [...blocks, ...npcs].filter(o => !slotOf(o).solved).map(o => o.x);
+    if (pend.length && !pend.some(x => x > camera.x + 20 && x < camera.x + W - 60)) {
+      const t = pend.reduce((a, b) => Math.abs(b - player.x) < Math.abs(a - player.x) ? b : a), right = t > player.x, x = right ? W - 100 : 100;
+      c.fillStyle = "rgba(30,27,75,.85)"; c.beginPath(); c.roundRect(x - 84, H * 0.5 - 21, 168, 42, 21); c.fill(); c.fillStyle = "#fff"; c.font = "bold 17px sans-serif"; c.fillText(right ? "Siguiente reto ▶" : "◀ Siguiente reto", x, H * 0.5 + 6);
+    }
+  }
+}
+function drawAlice(c) {
+  c.save(); c.translate(player.x + 21, player.y + 29); c.scale(player.facing, 1);
+  c.fillStyle = "#fde047"; c.beginPath(); c.ellipse(-5, -12, 13, 17, 0, 0, 7); c.fill();
+  const s = Math.sin(player.walk) * (Math.abs(player.vx) > 0.5 ? 7 : 0);
+  c.strokeStyle = "#1e1b4b"; c.lineWidth = 4; c.lineCap = "round"; c.beginPath(); c.moveTo(-6, 20); c.lineTo(-6 + s, 28); c.moveTo(6, 20); c.lineTo(6 - s, 28); c.stroke();
+  c.fillStyle = "#38bdf8"; c.beginPath(); c.moveTo(0, -12); c.lineTo(-19, 22); c.lineTo(19, 22); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.roundRect(-7, -2, 14, 20, 3); c.fill();
+  c.fillStyle = "#ffe4d0"; c.beginPath(); c.arc(1, -18, 12, 0, 7); c.fill(); c.fillStyle = "#fde047"; c.beginPath(); c.arc(0, -20, 13, Math.PI * 0.85, Math.PI * 1.95); c.fill();
+  c.strokeStyle = "#1e3a8a"; c.lineWidth = 3; c.beginPath(); c.arc(0, -20, 13, Math.PI * 1.15, Math.PI * 1.85); c.stroke(); c.fillStyle = "#1e1b4b"; c.beginPath(); c.arc(6, -16, 2, 0, 7); c.fill(); c.restore();
+}
+function drawFx() {
+  const f = $("fx"), g = f.getContext("2d"); g.clearRect(0, 0, f.width, f.height);
+  state.confetti = state.confetti.filter(c => { c.x += c.vx; c.y += c.vy; c.vy += 0.15; c.r += c.vr; g.save(); g.translate(c.x, c.y); g.rotate(c.r); g.fillStyle = c.c; g.fillRect(-5, -3, 10, 6); g.restore(); return c.y < f.height + 20; });
+}
+function launchConfetti(n) { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; for (let i = 0; i < n; i++) state.confetti.push({ x: Math.random() * innerWidth, y: -10 - Math.random() * 60, vx: (Math.random() - 0.5) * 6, vy: 2 + Math.random() * 4, c: pick(["#7c3aed", "#ec4899", "#f59e0b", "#10b981", "#38bdf8"]), r: 0, vr: (Math.random() - 0.5) * 0.25 }); }
+// Paso fijo de 60 por segundo: la velocidad es igual en todas las pantallas
+let last = 0, acc = 0, hadFx = false;
+function loop(t) {
+  acc = Math.min(acc + (t - last) / 1000, 0.1); last = t;
+  let ticked = false; while (acc >= 1 / 60) { step(); acc -= 1 / 60; ticked = true; }
+  if (ticked && (state.confetti.length || hadFx)) { hadFx = !!state.confetti.length; drawFx(); }
+  if (state.running && !state.paused || !state.running) render();
+  requestAnimationFrame(loop);
+}
+
+/*************************************************************************
+ * 10. PARTIDA, TURNOS Y RETOS
+ *************************************************************************/
+function startGame() {
+  AudioSys.init();
+  const team = (name, members, i) => ({ name, members, color: TEAM_COLORS[i], score: 0, right: 0, done: 0, who: 0 });
+  if (cfg.mode === "equipos") state.teams = [...Array(cfg.nTeams).keys()].map(i => team(cfg.names[i], splitNames(cfg.members[i]), i));
+  else {
+    const m = cfg.mode === "pareja" ? [cfg.solo || "Jugador 1", cfg.solo2 || "Jugador 2"] : [cfg.solo || "Jugador"];
+    state.teams = [team(m.join(" y "), m, 0)];
+  }
+  const n = cfg.mode === "equipos" ? cfg.nTeams * cfg.rounds : cfg.total;
+  state.slots = [...Array(n)].map(() => ({ solved: false }));
+  Object.assign(state, { solved: 0, keysGot: 0, activeTeam: 0, seen: new Set(), gameId: Date.now().toString(36), cur: null });
+  buildWorld(n); Object.assign(player, { x: 120, y: GY - 58, vx: 0, vy: 0 }); camera.x = 0;
+  state.running = true; state.paused = false; updateHUD();
+  $("startModal").classList.add("hidden"); $("hud").classList.remove("hidden"); $("touchControls").classList.remove("hidden");
+  showToast(turnText());
+}
+const player_ = t => t.members.length ? t.members[t.who % t.members.length] : "";
+const turnText = () => { const t = state.teams[state.activeTeam], p = player_(t); return cfg.mode === "equipos" ? `Turno de ${t.name}${p ? " · " + p : ""}` : `Turno de ${p}`; };
+function nextTurn() {
+  // pasa al siguiente equipo; si es automático, salta a quien ya ha hecho todos sus retos
+  const n = state.teams.length;
+  for (let k = 1; k <= n; k++) { const j = (state.activeTeam + k) % n; if (cfg.turn === "manual" || state.teams[j].done < Math.ceil(state.slots.length / n) || k === n) { state.activeTeam = j; break; } }
+  updateHUD();
+}
+function updateHUD() {
+  $("hudProgress").textContent = `Retos: ${state.solved} / ${state.slots.length}`; $("hudLevel").textContent = COURSE[cfg.level]; $("hudCoins").textContent = `🗝️ ${state.keysGot}`;
+  $("btnNextTurn").classList.toggle("hidden", cfg.mode !== "equipos");
+  const bar = $("teamsBar"); bar.innerHTML = ""; bar.classList.toggle("hidden", cfg.mode !== "equipos"); bar.style.setProperty("--n", state.teams.length);
+  state.teams.forEach((t, i) => {
+    const c = document.createElement("button"); c.className = "team-chip" + (i === state.activeTeam ? " active" : ""); c.style.setProperty("--team-color", t.color);
+    c.innerHTML = `<span class="team-dot"></span><span class="team-name">${esc(t.name)}<small>${esc(player_(t) || "\u00a0")}</small></span><span class="team-score">${t.score}</span>`;
+    c.onclick = () => { state.activeTeam = i; updateHUD(); showToast(turnText()); }; bar.appendChild(c);
+  });
+}
+// Elige para cada alumno el contenido que menos ha practicado
+function topicFor(t) {
+  const who = player_(t), mine = records.filter(r => r.al === who && r.eq === t.name && r.gr === cfg.group && r.c === COURSE[cfg.level]);
+  const cnt = k => mine.filter(r => r.t === k).length, n = cfg.topics.length, off = state.activeTeam + t.done;
+  return cfg.topics.map((k, i) => [cnt(k), (i - off % n + n) % n, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][2];
+}
+
+function openChallenge(slot, charId) {
+  const team = state.teams[state.activeTeam], ch = makeChallenge(topicFor(team), cfg.level, state.seen), who = CHARACTERS[charId];
+  state.paused = true; keys.left = keys.right = keys.jump = false; $("toast").classList.add("hidden");
+  const C = state.cur = { ch, slot, team, tries: 0, hint: false, t0: Date.now(), done: false, parts: [] };
+  $("challengeBadge").textContent = `${TOPICS[ch.t]} · ${COURSE[cfg.level]}`;
+  $("challengeTitle").textContent = `Desafío: ${who.name}`;
+  $("charAvatar").textContent = who.avatar; $("charDialogue").textContent = pick(who.says); $("challengeQuestion").textContent = ch.q;
+  $("challengeTeam").textContent = team.name; $("challengeTeam").classList.toggle("hidden", cfg.mode !== "equipos");
+  const sel = $("challengeWho"); sel.classList.toggle("hidden", !team.members.length);
+  sel.innerHTML = team.members.map((m, i) => `<option value="${i}" ${i === team.who % team.members.length ? "selected" : ""}>${esc(m)}</option>`).join("");
+  sel.onchange = () => { team.who = +sel.value; };
+  $("hintBox").classList.add("hidden"); $("hintBox").textContent = "💡 " + ch.hint; $("feedbackBox").classList.add("hidden");
+  $("btnHint").classList.remove("hidden"); $("btnCloseChallenge").classList.add("hidden");
+  const stage = $("stage"); stage.innerHTML = ""; $("optionsGrid").innerHTML = ""; $("btnCheck").classList.toggle("hidden", !ch.w);
+  let tip = "";
+  $("challengeModal").classList.remove("hidden");
+  if (ch.w) { C.w = ch.w(stage); C.parts.push(C.w); }
+  else {
+    if (ch.solid) { C.v = new Viewer3D(stage, { solid: ch.solid, t: ch.flat ? 1 : 0 }); C.parts.push(C.v); if (!ch.flat) tip = "👆 Arrastra para girar"; }
+    else if (ch.cubes) { C.v = new Viewer3D(stage, { cubes: ch.cubes }); C.parts.push(C.v); tip = "👆 Arrastra para girar"; }
+    else stage.innerHTML = ch.svg || `<div class="big">${ch.big}</div>`;
+    ch.opts.forEach((o, i) => { const b = document.createElement("button"); b.className = "option-btn"; b.textContent = o; b.onclick = () => answer(i === ch.answer, b); $("optionsGrid").appendChild(b); });
+  }
+  $("stageTip").textContent = tip;
+  startTimer(); $("challengeCard").scrollTop = 0; $("challengeCard").focus();
+}
+let timerH = null;
+function startTimer() {
+  clearInterval(timerH); $("timerBarWrap").classList.toggle("hidden", !cfg.timer); $("challengeTimerText").classList.toggle("hidden", !cfg.timer);
+  if (!cfg.timer) return;
+  const end = Date.now() + cfg.timer * 1000;
+  const tick = () => { const s = Math.max(0, Math.ceil((end - Date.now()) / 1000)); $("challengeTimerText").textContent = `⏱ ${s} s`; $("timerBarFill").style.width = s / cfg.timer * 100 + "%"; if (!s) { clearInterval(timerH); answer(false, null, "Se ha acabado el tiempo."); } };
+  tick(); timerH = setInterval(tick, 250);
+}
+function feedback(kind, html) { const f = $("feedbackBox"); f.className = "feedback " + kind; f.innerHTML = html; }
+function answer(ok, btn, msg) {
+  const C = state.cur; if (!C || C.done) return;
+  C.tries++;
+  if (!ok && C.tries === 1) {
+    if (btn) { btn.classList.add("wrong"); btn.disabled = true; }
+    $("hintBox").classList.remove("hidden"); $("btnHint").classList.add("hidden");
+    feedback("retry", `<b>${msg ? esc(msg) : "Todavía no."}</b> Lee la pista y prueba otra vez: te queda un intento.`);
+    AudioSys.wrong(); startTimer(); reveal($("hintBox")); return;
+  }
+  C.done = true; clearInterval(timerH);
+  const { ch, team } = C, pts = !ok ? 0 : C.tries === 1 ? PTS.first - (C.hint ? PTS.hint : 0) : PTS.second;
+  team.score += pts; team.done++; if (ok) team.right++;
+  const who = team.members.length ? team.members[team.who % team.members.length] : "";
+  records.push({ d: new Date().toISOString().slice(0, 10), g: state.gameId, gr: cfg.group, eq: team.name, al: who, c: COURSE[cfg.level], t: ch.t, q: ch.q, r: !ok ? 0 : C.tries === 1 && !C.hint ? 1 : 0.5, i: C.tries, p: C.hint ? 1 : 0, s: Math.round((Date.now() - C.t0) / 1000) });
+  if (!store.set("records", records) && !state.warned) { state.warned = true; showToast("Este navegador no guarda datos: exporta el registro antes de cerrar"); }
+  state.slots[C.slot].solved = true; state.solved++;
+  document.querySelectorAll("#optionsGrid .option-btn").forEach((b, i) => { b.disabled = true; if (i === ch.answer) b.classList.add("correct"); });
+  if (btn && !ok) btn.classList.add("wrong");
+  $("hintBox").classList.add("hidden"); $("btnHint").classList.add("hidden"); $("btnCheck").classList.add("hidden"); $("btnCloseChallenge").classList.remove("hidden");
+  feedback(ok ? "good" : "bad", `<b>${ok ? `¡Correcto! +${pts} puntos.` : /tiempo/.test(msg || "") ? esc(msg) : "La solución era otra."}</b> ${ch.w && ok ? "" : esc(ch.exp)}`);
+  ok ? (AudioSys.correct(), launchConfetti(35)) : AudioSys.wrong();
+  explainOnStage(C, ok); updateHUD(); reveal($("btnCloseChallenge")); $("btnCloseChallenge").focus({ preventScroll: true });
+}
+const reveal = el => el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+// El dibujo también explica: numera, desmonta, pliega o anima
+function explainOnStage(C, ok) {
+  const { ch } = C, stage = $("stage");
+  const swap = () => { stage.innerHTML = ""; };
+  if (C.w) { ok ? C.w.lock() : C.w.solve(); return; }
+  if (C.v) { if (ch.mark) { C.v.mark = ch.mark; $("stageTip").textContent = "👆 Gira la figura para ver todos los números"; } if (ch.foldUp) { C.v.fold(0); $("stageTip").textContent = "👆 Ya está montado: gíralo"; } if (ch.layers) { const v = C.v; let q = 0; const go = () => { if (v.dead) return; q = Math.min(0.7, q + 0.02); v.gap = q; if (q < 0.7) requestAnimationFrame(go); }; go(); $("stageTip").textContent = "Separado por capas"; } return; }
+  if (ch.why) { swap(); const w = wWhy(stage, { ...ch.why, on: s => $("stageTip").textContent = s }); C.parts.push(w); w.play(); }
+  else if (ch.roll) { swap(); const w = wCircle(stage, { roll: true, start: 3 }); C.parts.push(w); let q = 0; const go = () => { if (state.cur !== C) return; q = Math.min(1, q + 0.008); w.setT(q); if (q < 1) requestAnimationFrame(go); }; setTimeout(go, 600); $("stageTip").textContent = "Al dar una vuelta recorre unos 3,14 diámetros"; }
+  else if (ch.expSolid) { swap(); C.parts.push(new Viewer3D(stage, { solid: ch.expSolid })); $("stageTip").textContent = "👆 Arrastra para girar"; }
+  else if (ch.expCubes) { swap(); C.parts.push(new Viewer3D(stage, { cubes: ch.expCubes })); $("stageTip").textContent = "👆 Arrastra para girar"; }
+  else if (ch.expSvg) stage.innerHTML = ch.expSvg;
+}
+$("btnCheck").onclick = () => { const C = state.cur; if (!C || C.done) return; const r = C.w.check(); if (r.none) return feedback("retry", esc(r.msg)); answer(r.ok, null, r.msg); };
+$("btnHint").onclick = () => { state.cur.hint = true; $("hintBox").classList.remove("hidden"); $("btnHint").classList.add("hidden"); reveal($("hintBox")); };
+$("btnCloseChallenge").onclick = () => {
+  const C = state.cur; C.parts.forEach(p => p.destroy()); state.cur = null; $("challengeModal").classList.add("hidden"); C.team.who++;
+  if (state.solved >= state.slots.length) { updateHUD(); AudioSys.victory(); launchConfetti(120); return openRanking(); }
+  state.paused = false; if (cfg.turn === "auto" || cfg.mode !== "equipos") nextTurn(); else updateHUD();
+  if (state.teams.length > 1 || C.team.members.length > 1) showToast(turnText());
+};
+
+/*************************************************************************
+ * 11. CLASIFICACIÓN (pública, solo equipos) Y REGISTRO DOCENTE (privado)
+ *************************************************************************/
+function openRanking() {
+  state.paused = true; const s = [...state.teams].sort((a, b) => b.score - a.score), end = state.solved >= state.slots.length;
+  // Los empates comparten puesto
+  const pos = t => 1 + s.filter(x => x.score > t.score).length;
+  $("rankTitle").textContent = end ? "¡Aventura completada!" : "Clasificación"; $("rankingSummary").textContent = `${COURSE[cfg.level]} · Retos hechos: ${state.solved} de ${state.slots.length} · Llaves: ${state.keysGot}`;
+  $("podium").innerHTML = s.map(t => `<div class="rank-row" style="--team-color:${t.color};--w:${s[0].score ? t.score / s[0].score * 100 : 0}%"><span class="medal">${s.length > 1 ? ["🥇", "🥈", "🥉"][pos(t) - 1] || pos(t) + ".º" : "⭐"}</span><span class="rn">${esc(t.name)}<small>${t.right} de ${t.done} retos resueltos</small></span><b>${t.score} pts</b></div>`).join("");
+  $("btnCloseRanking").textContent = end ? "Nueva partida" : "Seguir jugando"; $("rankingModal").classList.remove("hidden");
+}
+$("btnCloseRanking").onclick = () => { $("rankingModal").classList.add("hidden"); if (state.solved >= state.slots.length) goHome(); else state.paused = false; };
+function goHome() { state.running = false; state.paused = false; ["hud", "touchControls", "rankingModal"].forEach(i => $(i).classList.add("hidden")); $("startModal").classList.remove("hidden"); buildSetup(); }
+
+// Valoración: solo con 3 respuestas o más en ese contenido
+const LEVELS = [[0.9, "Sobresaliente", "l4"], [0.7, "Notable", "l3"], [0.5, "Suficiente", "l2"], [0, "Necesita refuerzo", "l1"]];
+const levelOf = v => LEVELS.find(l => v >= l[0] - 1e-9);
+function summarize(rs) {
+  const m = new Map();
+  rs.forEach(r => { const k = [r.gr, r.eq, r.al, r.c].join("¦"); if (!m.has(k)) m.set(k, { k, gr: r.gr, eq: r.eq, al: r.al, c: r.c, t: {}, n: 0, sum: 0 }); const o = m.get(k), x = o.t[r.t] = o.t[r.t] || { n: 0, sum: 0 }; x.n++; x.sum += r.r; o.n++; o.sum += r.r; });
+  return [...m.values()].sort((a, b) => (a.gr + a.eq).localeCompare(b.gr + b.eq, "es") || a.al.localeCompare(b.al, "es", { numeric: true }));
+}
+const shown = () => $("recScope").value === "game" ? records.filter(r => r.g === state.gameId) : records;
+let backTo = null;
+function openTeacher() {
+  const go = () => { if (state.running) state.paused = true; renderTeacher(); $("teacherModal").classList.remove("hidden"); };
+  if (!cfg.pin) return go();
+  $("pinAsk").value = ""; $("pinErr").textContent = ""; $("pinModal").classList.remove("hidden"); $("pinAsk").focus(); backTo = go;
+}
+$("pinForm").onsubmit = e => { e.preventDefault(); if ($("pinAsk").value.trim() === String(cfg.pin)) { $("pinModal").classList.add("hidden"); backTo(); } else $("pinErr").textContent = "Esa clave no es correcta."; };
+$("pinCancel").onclick = () => $("pinModal").classList.add("hidden");
+function renderTeacher() {
+  $("pinInput").value = cfg.pin;
+  const rows = summarize(shown()), T = Object.keys(TOPICS);
+  const cell = x => !x ? '<td class="none">–</td>' : x.n < 3 ? `<td class="few">${fmt(x.sum)} de ${x.n}<small>pocos datos</small></td>` : `<td class="${levelOf(x.sum / x.n)[2]}">${Math.round(x.sum / x.n * 100)} %<small>${fmt(x.sum)} de ${x.n}</small></td>`;
+  $("teacherBody").innerHTML = rows.length ? `<table class="eval-table"><thead><tr><th>Grupo</th><th>Alumno/a</th><th>Curso</th>${T.map(t => `<th>${TOPICS[t]}</th>`).join("")}<th>Global</th><th>Observación docente</th></tr></thead><tbody>${rows.map((o, i) => `<tr><td>${esc(o.gr || "–")}</td><td><b>${esc(o.al || "Equipo entero")}</b><small>${esc(o.eq)}</small></td><td>${o.c}</td>${T.map(t => cell(o.t[t])).join("")}<td>${o.n < 3 ? "Pocos datos" : `<b>${levelOf(o.sum / o.n)[1]}</b>`}<small>${fmt(o.sum)} de ${o.n}</small></td><td><input class="input-field small" data-i="${i}" aria-label="Observación" value="${esc(notes[o.k] || "")}"></td></tr>`).join("")}</tbody></table>` : '<p class="empty">Todavía no hay respuestas guardadas. Aparecerán aquí en cuanto alguien termine un reto.</p>';
+  $("teacherBody").querySelectorAll("input").forEach(i => i.oninput = () => { notes[rows[+i.dataset.i].k] = i.value; store.set("notes", notes); });
+}
+$("recScope").onchange = renderTeacher;
+$("pinInput").oninput = () => { cfg.pin = $("pinInput").value.trim(); saveCfg(); };
+$("btnCloseTeacher").onclick = () => { $("teacherModal").classList.add("hidden"); if (state.running && $("rankingModal").classList.contains("hidden")) state.paused = false; };
+
+// CSV para Excel en español (separador ;). Se neutralizan los textos que Excel leería como fórmula.
+const q = v => { let s = String(v == null ? "" : v).replace(/[\r\n]+/g, " "); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return /[;"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+// Dentro de un artefacto de Claude la descarga la ofrece Claude; como archivo suelto, el navegador
+const inClaude = !!(window.claude && window.claude.use);
+let saver = null; if (inClaude) window.claude.use("downloads").then(d => saver = d).catch(() => {});
+async function download(name, lines) {
+  const data = "\uFEFF" + lines.map(l => l.map(q).join(";")).join("\r\n");
+  if (inClaude) {
+    if (!saver) return showText(name, data);
+    try { await saver.save({ filename: name, data }); showToast("Archivo guardado"); } catch (e) { showText(name, data); }
+    return;
+  }
+  const u = URL.createObjectURL(new Blob([data], { type: "text/csv;charset=utf-8" })), a = document.createElement("a");
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); showToast("Archivo descargado");
+}
+// Si no se puede descargar, se muestra el contenido para copiarlo
+function showText(name, data) { $("textName").textContent = name; $("textData").value = data; $("textModal").classList.remove("hidden"); }
+$("btnCopyText").onclick = async () => { try { await navigator.clipboard.writeText($("textData").value); showToast("Copiado"); } catch (e) { $("textData").select(); showToast("Pulsa Ctrl + C para copiar"); } };
+$("btnCloseText").onclick = () => $("textModal").classList.add("hidden");
+let onYes = null;
+function ask(text, yes, fn) { $("askText").textContent = text; $("btnYes").textContent = yes; onYes = fn; $("askModal").classList.remove("hidden"); $("btnNo").focus(); }
+$("btnNo").onclick = () => { $("askModal").classList.add("hidden"); if (state.running && !state.cur && $("teacherModal").classList.contains("hidden")) state.paused = false; };
+$("btnYes").onclick = () => { $("askModal").classList.add("hidden"); onYes(); };
+const stamp = () => new Date().toISOString().slice(0, 10);
+$("btnCsvSum").onclick = () => {
+  const T = Object.keys(TOPICS);
+  download(`alicia_resumen_${stamp()}.csv`, [["Grupo", "Equipo", "Alumno/a", "Curso", ...T.flatMap(t => [TOPICS[t] + " (puntos)", TOPICS[t] + " (retos)"]), "Total puntos", "Total retos", "Porcentaje", "Nivel de desempeño", "Observación docente"],
+    ...summarize(shown()).map(o => [o.gr, o.eq, o.al, o.c, ...T.flatMap(t => o.t[t] ? [fmt(o.t[t].sum), o.t[t].n] : ["", 0]), fmt(o.sum), o.n, Math.round(o.sum / o.n * 100) + " %", o.n < 3 ? "Pocos datos" : levelOf(o.sum / o.n)[1], notes[o.k] || ""])]);
+};
+const HEAD = ["Fecha", "Partida", "Grupo", "Equipo", "Alumno/a", "Curso", "Contenido", "Reto", "Valor", "Intentos", "Pista", "Segundos"];
+$("btnCsvDet").onclick = () => download(`alicia_detalle_${(cfg.mode !== "equipos" && cfg.solo ? cfg.solo.replace(/[^\p{L}\p{N}]+/gu, "_") + "_" : "") + stamp()}.csv`, [HEAD, ...shown().map(r => [r.d, r.g, r.gr, r.eq, r.al, r.c, TOPICS[r.t], r.q, fmt(r.r), r.i, r.p ? "Sí" : "No", r.s])]);
+function parseCSV(text) {
+  const out = [[]]; let f = "", inQ = false; text = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < text.length; i++) { const c = text[i]; if (inQ) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else inQ = false; } else f += c; } else if (c === '"') inQ = true; else if (c === ";") { out[out.length - 1].push(f); f = ""; } else if (c === "\n") { out[out.length - 1].push(f.replace(/\r$/, "")); f = ""; out.push([]); } else f += c; }
+  out[out.length - 1].push(f.replace(/\r$/, "")); return out.filter(r => r.length > 1);
+}
+function importDetail(text) {
+  const rows = parseCSV(text), back = Object.fromEntries(Object.entries(TOPICS).map(([k, n]) => [n, k])), un = s => s.replace(/^'(?=[=+\-@])/, "");
+  if (!rows.length || HEAD.some((h, i) => rows[0][i] !== h)) return -1;
+  const key = r => [r.g, r.eq, r.al, r.q, r.s, r.r].join("¦"), have = new Set(records.map(key)); let n = 0;
+  rows.slice(1).forEach(r => { const o = { d: r[0], g: un(r[1]), gr: un(r[2]), eq: un(r[3]), al: un(r[4]), c: r[5], t: back[r[6]], q: un(r[7]), r: parseFloat(r[8].replace(",", ".")), i: +r[9], p: r[10] === "Sí" ? 1 : 0, s: +r[11] }; if (!o.t || ![0, 0.5, 1].includes(o.r) || have.has(key(o))) return; records.push(o); n++; });
+  return n;
+}
+$("btnJoin").onclick = () => $("joinFiles").click();
+$("joinFiles").onchange = async e => {
+  let n = 0, bad = 0; for (const f of e.target.files) { const k = importDetail(await f.text()); k < 0 ? bad++ : n += k; }
+  e.target.value = ""; store.set("records", records); $("recScope").value = "all"; renderTeacher();
+  showToast(`${n} respuestas añadidas${bad ? `. ${bad} archivo(s) no son un «detalle» del juego` : ""}`);
+};
+$("btnWipe").onclick = () => ask("¿Borrar todas las respuestas y observaciones guardadas en este navegador? No se puede deshacer. Exporta antes lo que quieras conservar.", "Borrar todo", () => { records = []; notes = {}; store.set("records", records); store.set("notes", notes); renderTeacher(); });
+
+/*************************************************************************
+ * 12. TALLER DE ALICIA: explorar sin puntos ni tiempo
+ *************************************************************************/
+let lab = null;
+const LABS = {
+  cuerpos: ["🧊 Cuerpos 3D", (st, side) => {
+    const v = new Viewer3D(st, { solid: "cubo" });
+    side.innerHTML = `<label class="fld">Elige un cuerpo<select class="input-field">${Object.entries(SOLIDS).map(([k, s]) => `<option value="${k}">${s.name}</option>`).join("")}</select></label><div class="info"></div><div class="marks"></div>`;
+    const sel = side.querySelector("select"), info = side.querySelector(".info"), marks = side.querySelector(".marks");
+    const sl = slider(side, t => t === 0 ? "Cerrado: arrastra la figura para girarla" : t === 100 ? "Desarrollo plano completo" : "Desplegando…", 0, 100, 0, x => { v.t = v.goal = x / 100; });
+    const upd = () => {
+      const s = SOLIDS[sel.value]; v.set({ solid: sel.value }); v.mark = null; sl.set(0); sl.input.parentElement.classList.toggle("hidden", !!s.sphere);
+      info.innerHTML = `<p>${s.info}</p>`;
+      marks.innerHTML = s.round ? "" : [["caras", s.c, "caras"], ["aristas", s.a, "aristas"], ["vertices", s.v, "vértices"]].map(m => `<button class="btn btn-secondary btn-sm" data-m="${m[0]}" aria-pressed="false"><b>${m[1]}</b> ${m[2]}</button>`).join("");
+    };
+    marks.onclick = e => { const b = e.target.closest("button"); if (!b) return; v.mark = v.mark === b.dataset.m ? null : b.dataset.m; sl.set(0); marks.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.m === v.mark)); };
+    sel.onchange = upd; upd(); return [v];
+  }],
+  geoplano: ["📌 Geoplano", (st, side) => {
+    side.innerHTML = `<div class="marks"><button class="btn btn-secondary btn-sm" data-n="3">Triángulo</button><button class="btn btn-secondary btn-sm" data-n="4">Cuadrilátero</button></div><div class="info"></div><p class="mut">Arrastra los puntos rosas y mira cómo cambia el nombre de la figura.</p>`;
+    const w = wGeo(st, { pts: triPts, on: i => side.querySelector(".info").innerHTML = `<p class="name">${i.name}</p>${i.bad ? "" : `<p>Área: <b>${fmt(i.area)}</b> cuadrados<br>Perímetro: <b>${fmt(i.per)}</b> unidades<br>Lados: ${i.L.map(x => fmt(Math.sqrt(x))).join(" · ")}</p>`}` });
+    side.querySelector(".marks").onclick = e => { const b = e.target.closest("button"); if (b) w.setPts((b.dataset.n === "3" ? triPts : [[1, 1], [5, 1], [6, 4], [2, 4]]).map(p => p.slice())); };
+    return [w];
+  }],
+  angulos: ["📐 Ángulos", (st, side) => { side.innerHTML = '<p>Arrastra el punto rosa para abrir y cerrar el ángulo.</p><div class="info"><p>Agudo: menos de 90°<br>Recto: 90°<br>Obtuso: entre 90° y 180°<br>Llano: 180°</p></div>'; return [wAngle(st, { read: true, step: 1, start: 60 })]; }],
+  areas: ["✂️ Áreas", (st, side) => {
+    side.innerHTML = '<div class="marks">' + [["rectangulo", "Rectángulo"], ["romboide", "Romboide"], ["triangulo", "Triángulo"], ["rombo", "Rombo"]].map(m => `<button class="btn btn-secondary btn-sm" data-s="${m[0]}">${m[1]}</button>`).join("") + '</div><div class="info"><p></p></div>';
+    const w = wWhy(st, { shape: "romboide", b: 8, h: 5, on: c => side.querySelector(".info p").textContent = c });
+    slider(side, b => `Base o diagonal mayor: ${b} cm`, 6, 12, 8, b => w.set({ b })); slider(side, h => `Altura o diagonal menor: ${h} cm`, 2, 6, 5, h => w.set({ h }));
+    const t = slider(side, "Mueve la pieza para ver por qué", 0, 100, 0, x => w.setT(x / 100));
+    side.querySelector(".marks").onclick = e => { const b = e.target.closest("button"); if (b) { t.set(0); w.set({ shape: b.dataset.s }); } }; return [w];
+  }],
+  medir: ["🟪 Perímetro y área", (st, side) => { side.innerHTML = '<p>Arrastra la esquina. ¿Puedes cambiar el perímetro sin cambiar el área?</p><div class="info"><p></p></div>'; return [wRect(st, { on: (b, h) => side.querySelector(".info p").innerHTML = `Base ${b} cm · altura ${h} cm<br>Perímetro: <b>${2 * (b + h)} cm</b><br>Área: <b>${b * h} cm²</b>` })]; }],
+  circulo: ["⭕ Circunferencia", (st, side) => {
+    side.innerHTML = '<p>Haz rodar la rueda una vuelta y mira cuántos diámetros recorre.</p><div class="info"><p></p></div>'; const w = wCircle(st, { roll: true, start: 3 });
+    slider(side, r => `Radio: ${r} cm`, 1, 8, 3, r => { w.setR(r); side.querySelector(".info p").innerHTML = `Diámetro: <b>${2 * r} cm</b><br>Longitud ≈ 3,14 × ${2 * r} = <b>${fmt(6.28 * r)} cm</b><br>Área del círculo ≈ 3,14 × ${r} × ${r} = <b>${fmt(3.14 * r * r)} cm²</b>`; });
+    slider(side, "Hacer rodar la rueda", 0, 100, 0, x => w.setT(x / 100)); return [w];
+  }],
+  volumen: ["🧱 Volumen", (st, side) => { side.innerHTML = '<p>Cambia las medidas y separa las capas.</p><div class="info"><p></p></div>'; const w = wCubes(st, { start: [4, 3, 2], on: D => side.querySelector(".info p").innerHTML = `Cada capa: ${D[0]} × ${D[1]} = ${D[0] * D[1]} cubitos<br>${D[2]} ${D[2] > 1 ? "capas" : "capa"}: ${D[0] * D[1]} × ${D[2]} = <b>${D[0] * D[1] * D[2]} cubitos</b>` }); slider(side, "Separar las capas", 0, 100, 0, x => w.view.gap = x / 100); return [w]; }]
+};
+$("labTabs").innerHTML = Object.entries(LABS).map(([k, l]) => `<button class="level-btn" data-k="${k}">${l[0]}</button>`).join("");
+function showLab(k) { closeLab(); $("labTabs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k)); lab = LABS[k][1]($("labStage"), $("labSide")); }
+function closeLab() { if (lab) lab.forEach(x => x.destroy()); lab = null; $("labStage").innerHTML = ""; $("labSide").innerHTML = ""; }
+$("labTabs").onclick = e => { const b = e.target.closest("button"); if (b) showLab(b.dataset.k); };
+function openLab() { if (state.running) state.paused = true; $("labModal").classList.remove("hidden"); showLab("cuerpos"); }
+$("btnCloseLab").onclick = () => { closeLab(); $("labModal").classList.add("hidden"); if (state.running) state.paused = false; };
+
+/*************************************************************************
+ * 13. BOTONES, TECLADO Y CONTROLES TÁCTILES
+ *************************************************************************/
+let toastT = null;
+function showToast(m) { const t = $("toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add("hidden"), 2800); }
+$("btnStartGame").onclick = startGame; $("btnLab").onclick = $("btnLab2").onclick = openLab; $("btnTeacher").onclick = $("btnTeacher2").onclick = openTeacher;
+$("btnNextTurn").onclick = () => { nextTurn(); showToast(turnText()); }; $("btnOpenRanking").onclick = openRanking;
+$("btnMute").onclick = () => { AudioSys.muted = !AudioSys.muted; $("btnMute").textContent = AudioSys.muted ? "🔇" : "🔊"; };
+$("btnRestart").onclick = () => { if (!state.solved) return goHome(); state.paused = true; ask("¿Volver al inicio? La partida se cierra, pero las respuestas ya están guardadas en el registro.", "Volver al inicio", goHome); };
+const typing = e => /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+const KEY = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", Space: "jump", ArrowUp: "jump", KeyW: "jump" };
+addEventListener("keydown", e => {
+  if (!state.running || state.paused || typing(e)) return;
+  if (KEY[e.code]) { e.preventDefault(); keys[KEY[e.code]] = true; } else if (e.code === "KeyE") tryInteract();
+});
+addEventListener("keyup", e => { if (KEY[e.code]) keys[KEY[e.code]] = false; });
+addEventListener("blur", () => { keys.left = keys.right = keys.jump = false; });
+[["btnLeft", "left"], ["btnRight", "right"], ["btnJump", "jump"]].forEach(([id, k]) => {
+  const el = $(id), off = () => keys[k] = false;
+  el.addEventListener("pointerdown", e => { e.preventDefault(); keys[k] = true; AudioSys.init(); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(n => el.addEventListener(n, off)); el.addEventListener("contextmenu", e => e.preventDefault());
+});
+$("btnInteract").onclick = tryInteract;
+
+resizeCanvas(); buildSetup(); player.y = GY - 58; state.slots = [...Array(6)].map(() => ({ solved: false })); buildWorld(6); requestAnimationFrame(loop);
+
+  </script>
+</body>
+</html>
