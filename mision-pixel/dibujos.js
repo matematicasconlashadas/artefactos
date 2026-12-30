@@ -24,7 +24,8 @@ const img=(u,cl='')=>`<img class="px ${cl}" src="${u}" alt="">`;
 const im=(u,x,y,w,h,x2='')=>`<image class="px" href="${u}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" ${x2}/>`;
 const heroU=e=>spr('h'+e.av,HER[e.av].d,e.c);
 const hero=(e,cl)=>img(heroU(e),cl);
-const jefe=()=>img(spr('jefe',JEFE),'jefe');
+const jefeU=()=>IMAGENES.glitch||spr('jefe',JEFE);
+const jefe=()=>`<img class="${IMAGENES.glitch?'':'px '}jefe" src="${jefeU()}" alt="">`;
 const corazon=on=>on?img(spr('cor',COR)):img(spr('cor0',COR.map(f=>f.replace(/[RW]/g,'G'))));
 const moneda=()=>img(spr('mon',MON),'mon');
 
@@ -76,8 +77,8 @@ const bloque=(x,y,z,a,b)=>`<rect x="${x-z}" y="${y-z+6}" width="${2*z}" height="
 function mapa(seg,eqs){
  let p='';for(let i=1;i<7*seg;i++){if(i%seg===0)continue;const[x,y]=sitio(i,seg).map(Math.round),e=especial(i,seg);
   p+=e==='turbo'?bloque(x,y,27,'#23d5e8','#138fa0')+im(spr('ray',RAYO),x-18,y-18,36,36):e?bloque(x,y,29,'#ff9f43','#c4661a')+im(spr('cof',COFRE),x-20,y-17,40,34):bloque(x,y,17,'#fff','#c9c2e0')}
- const pu=MUN.map((m,i)=>{const[x,y]=V[i],w=m.n.length*15+30;return bloque(x,y,24,'#ffd23f','#d99a14')+im(monU(i),x-80,y-158,160,144)+(i===7?im(spr('jefe',JEFE),x-128,y-118,80,76):'')+`<rect x="${x-w/2}" y="${y+36}" width="${w}" height="34" fill="${K}"/><text x="${x}" y="${y+61}" font-size="25" fill="${i===7?'#ffd23f':'#fff'}">${m.n}</text>`}).join('');
- return`<svg class="map" viewBox="0 0 1600 700" role="img" aria-label="Mapa de ocho mundos, de la Pradera al Castillo del Glitch">${im(terreno(),-800,-500,3200,1700)}${p}${pu}<g id="aves">${eqs.map((e,i)=>`<g id="ave${i}">${im(heroU(e),-35,-80,70,80)}</g>`).join('')}</g></svg>`}
+ const pu=MUN.map((m,i)=>{const[x,y]=V[i],w=m.n.length*15+30;return bloque(x,y,24,'#ffd23f','#d99a14')+im(monU(i),x-80,y-158,160,144)+(i===7?(IMAGENES.glitch?`<image href="${IMAGENES.glitch}" x="${x-150}" y="${y-124}" width="100" height="100"/>`:im(spr('jefe',JEFE),x-128,y-118,80,76)):'')+`<rect x="${x-w/2}" y="${y+36}" width="${w}" height="34" fill="${K}"/><text x="${x}" y="${y+61}" font-size="25" fill="${i===7?'#ffd23f':'#fff'}">${m.n}</text>`}).join('');
+ return`<svg class="map" viewBox="0 0 1600 700" role="img" aria-label="Mapa de ocho mundos, de la Pradera al Castillo del Glitch">${im(terreno(),-800,-500,3200,1700)}${p}${pu}<g id="aves">${eqs.map((e,i)=>`<g id="ave${i}">${e.ch?im(heroU(e),-24,-54,48,54):im(heroU(e),-35,-80,70,80)}${e.lab?`<rect x="-17" y="${e.ch?-78:-108}" width="34" height="26" fill="${K}"/><text y="${e.ch?-58:-88}" font-size="22" fill="#fff">${e.lab}</text>`:''}</g>`).join('')}</g></svg>`}
 // ---------- escenas ----------
 const fondo=(k,w=300,h=105,id='f')=>{const n=id+k+w;if(cache[n])return cache[n];const c=lienzo(w,h),g=c.getContext('2d'),r=azar(11+k),m=MUN[k],ho=Math.round(h*.7);
  px(g,m.b,0,0,w,h);g.fillStyle='rgba(255,255,255,.3)';for(let i=0;i<9;i++){const x=Math.floor(r()*w),y=Math.floor(r()*ho*.5);g.fillRect(x,y,18,4);g.fillRect(x+4,y-3,9,3)}
@@ -86,8 +87,8 @@ const fondo=(k,w=300,h=105,id='f')=>{const n=id+k+w;if(cache[n])return cache[n];
  for(let i=0;i<7;i++){g.save();g.translate(Math.floor((i+r())*w/7),ho-6+Math.floor(r()*6));m.a(g);g.restore()}
  return cache[n]=c.toDataURL()};
 const BC=['#ff5fa8','#ff9f43','#23d5e8','#8b3fd6','#ff3b5c','#ffd23f','#5ad66f','#23e08a'];
-const escena=(e,k)=>`<svg class="esc" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${im(fondo(k),0,0,1200,420)}<g class="bota">${im(heroU(e),200,102,210,240)}</g><g class="bota b2">${im(spr('bug',BUG,BC[k]),770,117,210,225)}</g></svg>`;
-const portada=()=>`<svg viewBox="0 0 640 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${im(fondo(0,160,225,'p'),0,0,640,900)}${im(monU(7),180,330,320,288)}${im(spr('jefe',JEFE),220,190,240,228,'class="bota"')}${[[0,'#c81d3a',30],[1,'#1c6dd0',180],[3,'#7a3fb0',330],[5,'#1b7f45',480]].map(([a,c,x],i)=>im(spr('h'+a,HER[a].d,c),x,i%3?690:650,126,144)).join('')}</svg>`;
+const escena=(e,k)=>`<svg class="esc" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${IMAGENES['mundo'+(k+1)]?`<image href="${IMAGENES['mundo'+(k+1)]}" x="-200" y="-430" width="1600" height="900"/>`:im(fondo(k),0,0,1200,420)}<g class="bota">${im(heroU(e),200,102,210,240)}</g><g class="bota b2">${im(spr('bug',BUG,BC[k]),770,117,210,225)}</g></svg>`;
+const portada=()=>IMAGENES.portada?`<img class="foto" src="${IMAGENES.portada}" alt=""><svg viewBox="0 0 640 900" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${[[0,'#c81d3a',30],[1,'#1c6dd0',180],[3,'#7a3fb0',330],[5,'#1b7f45',480]].map(([a,c,x],i)=>im(spr('h'+a,HER[a].d,c),x,i%3?736:704,126,144)).join('')}</svg>`:`<svg viewBox="0 0 640 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${im(fondo(0,160,225,'p'),0,0,640,900)}${im(monU(7),180,330,320,288)}${im(spr('jefe',JEFE),220,190,240,228,'class="bota"')}${[[0,'#c81d3a',30],[1,'#1c6dd0',180],[3,'#7a3fb0',330],[5,'#1b7f45',480]].map(([a,c,x],i)=>im(spr('h'+a,HER[a].d,c),x,i%3?690:650,126,144)).join('')}</svg>`;
 // Recta de saltos (esquema: los saltos pequeños se agrandan para poder leerlos)
 function recta(op,ini,filas,resto){
  const col=op==='+'?'#1d8a3e':'#d6204a',tot=filas.reduce((a,f)=>a+f.p,0)+resto||1;

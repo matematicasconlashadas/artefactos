@@ -5,9 +5,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const COL=['#c81d3a','#1c6dd0','#1b7f45','#7a3fb0'];
 const todas=op=>FASES[op].map((_,i)=>i+1);
 const PRE={'Hasta 20':{'+':[1,2,3,4,5],'-':[1,2,3]},'Hasta 100':{'+':[6,7,8,9,10,11],'-':[4,5,6,7,8,9,10,11]},'Hasta 1000':{'+':[12,13,14,15,16],'-':[12,13,14,15,16,17]},'Todas':{'+':todas('+'),'-':todas('-')}};
-let S={cfg:{modo:'ruta',n:4,av:[0,1,2,3],nom:[0,1,2,3].map(i=>HER[i].n),op:'+-',fs:PRE.Todas,seg:3,reloj:0,rej:0,piz:1,son:1},G:null};
+let S={cfg:{modo:'ruta',n:4,av:[0,1,2,3],nom:[0,1,2,3].map(i=>HER[i].n),op:'+-',fs:PRE['Hasta 1000'],seg:3,reloj:0,piz:1,son:1,tipo:'ind',neq:4,min:8,largo:3},G:null};
 const cfg=()=>S.cfg;
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cfg)S=s;else{const v=JSON.parse(localStorage.getItem('ruta-ciguenas-1'));if(v&&v.cfg){const{nom,...o}=v.cfg;Object.assign(S.cfg,o)}}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cfg)S={...s,cfg:{...S.cfg,...s.cfg}};else{const v=JSON.parse(localStorage.getItem('ruta-ciguenas-1'));if(v&&v.cfg){const{nom,...o}=v.cfg;Object.assign(S.cfg,o)}}}catch(e){}
 const guarda=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -22,20 +22,21 @@ const eq=()=>S.G.eq;
 const fasesSel=()=>[...cfg().op].flatMap(op=>cfg().fs[op].map(f=>({op,f,k:f/FASES[op].length}))).sort((a,b)=>a.k-b.k);
 const seg=(k,ops)=>`<div class="seg">${ops.map(([v,t])=>`<button type="button" id="o-${k}-${String(v).replace(/\W/g,m=>m.charCodeAt(0))}" data-set="${k}" data-v="${v}" aria-pressed="${String(cfg()[k])===String(v)}">${t}</button>`).join('')}</div>`;
 
+const muchas=t=>{const n=fasesSel().length,m=Math.max(1,Math.floor(t/3));return n>m?`<p class="note">Has elegido ${n} fases. Con esta duración dará tiempo a trabajar bien unas ${m}, empezando por las más fáciles.</p>`:''};
 function inicio(){
  scr='ini';clearInterval(tick);const c=cfg(),n=fasesSel().length,viva=S.G&&!S.G.fin;
  const pre=Object.keys(PRE).find(p=>[...c.op].every(o=>PRE[p][o].join()===c.fs[o].join()));
  app.innerHTML=`<main id="ini"><div class="pic">${portada()}<div><h1>Misión Píxel</h1><p>El Glitch ha roto los números del juego. Cruza ocho mundos calculando y llega a su castillo.</p></div></div>
  <form onsubmit="return false">
- <div class="row"><b>Juego</b>${seg('modo',[['ruta','Aventura por turnos'],['duelo','Combate 1 contra 1']])}</div>
- <div class="row"><b>Equipos</b><div>${seg('n',[[2,'2'],[3,'3'],[4,'4']])}</div><span></span><div class="names">${COL.slice(0,c.n).map((k,i)=>`<div class="eqp"><button type="button" id="av${i}" data-av="${i}" aria-label="Cambiar el héroe del equipo ${i+1}">${hero({av:c.av[i],c:k})}</button><input id="nom${i}" data-nom="${i}" maxlength="16" value="${esc(c.nom[i])}" aria-label="Nombre del equipo ${i+1}"></div>`).join('')}</div><span></span><p class="note">Toca un héroe para cambiarlo.</p></div>
+ ${TB.hay()?`<div class="acts entrar"><button type="button" class="go" data-t="codigo">Entrar con un código</button><span class="note">Para las tablets, cuando la pizarra ya ha abierto la sala.</span></div>`:''}
+ <div class="row"><b>Juego</b>${seg('modo',[['ruta','Pizarra: por turnos'],['duelo','Pizarra: combate'],['clase','Pizarra y tablets'],['solo','Tablet sola']])}</div>
+ ${c.modo==='clase'?`<div class="row"><b>Cómo juegan</b>${seg('tipo',[['ind','Cada uno por su cuenta'],['eqp','Equipos, una tablet por alumno'],['tab','Una tablet por equipo']])}</div>${c.tipo==='eqp'?`<div class="row"><b>Equipos</b>${seg('neq',[2,3,4,5,6].map(x=>[x,x]))}</div>`:''}`:c.modo==='solo'?'':`<div class="row"><b>Equipos</b><div>${seg('n',[[2,'2'],[3,'3'],[4,'4']])}</div><span></span><div class="names">${COL.slice(0,c.n).map((k,i)=>`<div class="eqp"><button type="button" id="av${i}" data-av="${i}" aria-label="Cambiar el héroe del equipo ${i+1}">${hero({av:c.av[i],c:k})}</button><input id="nom${i}" data-nom="${i}" maxlength="16" value="${esc(c.nom[i])}" aria-label="Nombre del equipo ${i+1}"></div>`).join('')}</div><span></span><p class="note">Toca un héroe para cambiarlo.</p></div>`}
  <div class="row"><b>Operación</b>${seg('op',[['+','Suma'],['-','Resta'],['+-','Las dos']])}</div>
  <div class="row"><b>Fases</b><div class="seg">${Object.keys(PRE).map((p,i)=>`<button type="button" id="pre${i}" data-pre="${p}" aria-pressed="${p===pre}">${p}</button>`).join('')}<button type="button" id="abrefases" data-a="fases" aria-pressed="${!pre}">Elegir una a una (${n})</button></div></div>
  ${c.modo==='ruta'?`<div class="row"><b>Duración</b>${seg('seg',[[2,'Corta'],[3,'Normal'],[4,'Larga']])}</div>
  <div class="row"><b>Reloj por reto</b>${seg('reloj',[[0,'Sin reloj'],[60,'1 minuto'],[90,'1 min y medio']])}</div>
- <div class="row"><b>Resolver</b>${seg('rej',[[0,'Mental, con rejilla de ayuda'],[1,'Siempre en rejilla']])}</div>
- <div class="row"><b>Pizarritas</b>${seg('piz',[[1,'Todos calculan en cada turno'],[0,'Solo el equipo que juega']])}</div>`:`<p class="note">Dos equipos juegan a la vez, cada uno en su mitad de la pizarra. Cada cuenta acertada es un golpe y con 8 golpes se gana. Para ir ágiles, elige fases que ya dominen.</p>`}
- <div class="acts"><button type="button" class="go" data-a="jugar" ${n?'':'disabled'}>Empezar</button>${viva?'<button type="button" data-a="sigue">Continuar la partida</button>':''}<button type="button" data-a="como">Cómo se juega</button><button type="button" data-a="full">Pantalla completa</button></div>
+ <div class="row"><b>Pizarritas</b>${seg('piz',[[1,'Todos calculan en cada turno'],[0,'Solo el equipo que juega']])}</div>`:c.modo==='clase'?`<div class="row"><b>Tiempo</b>${seg('min',[[5,'5 minutos'],[8,'8'],[12,'12'],[15,'15']])}</div>${TB.hay()?muchas(c.min*3):`<p class="note">${TB.web?'Falta conectar el juego con la base de datos. En cuanto esté, podrás abrir la sala desde aquí.':'Este modo solo funciona en la versión de la web, porque aquí las tablets no pueden conectarse.'}</p>`}`:c.modo==='solo'?`<div class="row"><b>Duración</b>${seg('largo',[[2,'Corta: 19 aciertos'],[3,'Normal: 26'],[4,'Larga: 33']])}</div>${muchas(7*c.largo+5)}`:`<p class="note">Dos equipos juegan a la vez, cada uno en su mitad de la pizarra. Cada cuenta acertada es un golpe y con 8 golpes se gana. Para ir ágiles, elige fases que ya dominen.</p>`}
+ <div class="acts">${c.modo==='clase'?`<button type="button" class="go" data-t="abre" ${n&&TB.hay()?'':'disabled'}>Abrir la sala</button>${TB.pendiente()?'<button type="button" data-t="reanuda">Volver a la sala abierta</button>':''}`:c.modo==='solo'?`<button type="button" class="go" data-t="solo" ${n?'':'disabled'}>Jugar en esta tablet</button>${TB.web?`<button type="button" data-t="qrsolo" ${n?'':'disabled'}>QR para otras tablets</button>`:''}`:`<button type="button" class="go" data-a="jugar" ${n?'':'disabled'}>Empezar</button>`}${viva&&(c.modo==='ruta'||c.modo==='duelo')?'<button type="button" data-a="sigue">Continuar la partida</button>':''}<button type="button" data-a="como">Cómo se juega</button><button type="button" data-a="full">Pantalla completa</button></div>
  </form></main>`}
 
 function dFases(){
@@ -44,13 +45,13 @@ function dFases(){
 function dComo(){
  dlg.innerHTML=`<div class="in how"><h2>Cómo se juega</h2><h3 style="margin-top:14px">Aventura por turnos</h3><ol>
  <li>El equipo elige una de tres cuentas. Cuanto más avanzada es la fase, más casillas avanza: 1, 2 o 3.</li>
- <li>Una persona escribe el resultado en la pizarra. Si lo necesitan, abren la rejilla ABN y van paso a paso.</li>
- <li>Hay 3 vidas por reto. Con un fallo aparece una pista y el reto pasa a valer 1 casilla. Sin vidas, se ve la solución.</li>
+ <li>Una persona escribe el resultado en la pizarra. Se calcula de cabeza o en la pizarrita.</li>
+ <li>Hay 3 vidas por reto. Con un fallo aparece una pista y el reto pasa a valer 1 casilla. Sin vidas, se ve un camino posible en la rejilla ABN.</li>
  <li>El resto calcula en su pizarrita. Los equipos que acierten ganan 1 moneda, y cada 3 monedas su héroe avanza 1 casilla.</li>
  <li>La casilla del rayo da turbo: 1 casilla más. En la del cofre hay que descubrir qué cuenta es de una fase: vale 2 casillas.</li>
  <li>El primer equipo que llega a un mundo desbloquea un truco de cálculo para toda la clase.</li>
  <li>Cuando un héroe llega al castillo, se termina la ronda para que todos jueguen los mismos turnos. Si empatan, ganan las monedas.</li></ol>
- <h3>Combate</h3><p>Dos equipos a la vez, con cuentas distintas de la misma fase. Cada acierto quita vida al rival. Gana quien dé antes 8 golpes.</p><h3 style="margin-top:14px">Para cerrar</h3><p>Al final hay un resumen de aciertos por fase y equipo. Pregunta: ¿qué fase os ha costado más y qué camino usasteis?</p><p style="margin-top:16px"><button class="go" data-a="cierra">Entendido</button></p></div>`;dlg.showModal()}
+ <h3>Combate</h3><p>Dos equipos a la vez, con cuentas distintas de la misma fase. Cada acierto quita vida al rival. Gana quien dé antes 8 golpes.</p><h3 style="margin-top:14px">Pizarra y tablets</h3><p>La pizarra abre una sala con un QR y un código. Cada tablet entra con su número y resuelve cuentas a su ritmo. En la pizarra, los héroes avanzan en directo y la clase quita vida al Glitch. Una cuenta vale 10 puntos a la primera, más un extra por racha, y 5 a la segunda. Por equipos cuenta la media, así que pueden ser de distinto tamaño.</p><h3 style="margin-top:14px">Tablet sola</h3><p>Cada alumno cruza los ocho mundos con las fases elegidas. Si le cuesta una fase, vuelve a salir. Al final ve las que domina y las que debe repasar.</p><h3 style="margin-top:14px">Para cerrar</h3><p>Al final hay un resumen de aciertos por fase y equipo. Pregunta: ¿qué fase os ha costado más y qué camino usasteis?</p><p style="margin-top:16px"><button class="go" data-a="cierra">Entendido</button></p></div>`;dlg.showModal()}
 
 function nueva(){
  const c=cfg();S.G={eq:COL.slice(0,c.n).map((k,i)=>({n:c.nom[i].trim()||HER[c.av[i]].n,c:k,av:c.av[i],pos:0,ram:0,tot:0,gan:0})),turno:0,ronda:1,log:[],vis:[0],fin:0,cartas:null,modo:c.modo,seg:c.seg,par:0,prev:null};
@@ -102,26 +103,24 @@ function finTurno(){
 // ---------- reto ----------
 function reto(c){
  const G=S.G;G.prev=null;G.prev=JSON.stringify(G);
- R0={...c,res:calc(c.op,c.n),err:0,rej:!!cfg().rej,ac:c.n[0],pend:c.n.slice(1),filas:[],est:'paso',p:0,inp:'',msg:'',fin:'',man:{},t:cfg().reloj};
- if(R0.rej)R0.msg=inv();vReto();
+ R0={...c,res:calc(c.op,c.n),err:0,inp:'',msg:'',fin:'',man:{},t:cfg().reloj};
+ vReto();
  clearInterval(tick);if(R0.t)tick=setInterval(()=>{if(!R0||R0.fin)return clearInterval(tick);R0.t--;const r=$('#rel');if(r)r.textContent=R0.t+' s';if(R0.t<=0){R0.msg='Se ha acabado el tiempo.';acaba(false)}},1000)}
-const inv=()=>R0.op==='+'?'¿Cuánto pasáis primero? Escribid la cantidad que os resulte cómoda.':'¿Cuánto quitáis primero? Escribid la cantidad que os resulte cómoda.';
 const cab=op=>op==='+'?['Paso','Acumulo','Me queda por pasar']:['Quito','Me queda','Falta por quitar'];
-function tabla(op,n,filas,act){
- return`<table class="rej"><thead><tr>${cab(op).map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody><tr><td></td><td>${n[0]}</td><td>${n.slice(1).join(' + ')}</td></tr>${filas.map(f=>`<tr><td>${f.p}</td><td>${f.ac}</td><td>${f.q}</td></tr>`).join('')}${act?`<tr><td class="${act.est==='paso'?'on':''}">${act.est==='paso'?act.inp||'?':act.p}</td><td class="${act.est==='acum'?'on':''}">${act.est==='acum'?act.inp||'?':''}</td><td></td></tr>`:''}</tbody></table>`}
+function tabla(op,n,filas){
+ return`<table class="rej"><thead><tr>${cab(op).map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody><tr><td></td><td>${n[0]}</td><td>${n.slice(1).join(' + ')}</td></tr>${filas.map(f=>`<tr><td>${f.p}</td><td>${f.ac}</td><td>${f.q}</td></tr>`).join('')}</tbody></table>`}
 const teclado=(q='')=>`<div class="kp">${[7,8,9,4,5,6,1,2,3].map(k=>`<button data-k="${k}" ${q}>${k}</button>`).join('')}<button class="del" data-k="B" ${q} aria-label="Borrar">⌫</button><button data-k="0" ${q}>0</button><button class="ok" data-k="E" ${q}>OK</button></div>`;
 function vReto(){
  scr='reto';const r=R0,e=eq()[S.G.turno],F=fase(r.op,r.f),otros=eq().map((q,i)=>[q,i]).filter(([,i])=>i!==S.G.turno);
  const top=barra(`<span class="tag" style="--c:${e.c}">${esc(e.n)}</span>`,r.t&&!r.fin?`<b id="rel" style="font-size:30px">${r.t} s</b>`:'');
- if(r.fin){const filas=r.filas.length&&!r.pend.length?r.filas:camino(r.op,r.n),bien=r.fin==='ok',v=bien?(r.err?1:r.v):0;
-  app.innerHTML=top+`<main id="reto" style="--c:${e.c}"><div class="izq"><p class="big" role="status">${bien?(r.err?'¡Conseguido!':'¡Golpe perfecto!'):'Mirad este camino'}</p>${r.msg&&!bien?`<p class="hint">${r.msg}</p>`:''}<p class="op">${txt(r.op,r.n)} = <i>${r.res}</i></p><p class="fase">${r.filas.length&&!r.pend.length?'Vuestro camino en la rejilla':'Un camino posible en la rejilla'}</p>${tabla(r.op,r.n,filas)}${recta(r.op,r.n[0],filas,0)}</div>
+ if(r.fin){const filas=camino(r.op,r.n),bien=r.fin==='ok',v=bien?(r.err?1:r.v):0;
+  app.innerHTML=top+`<main id="reto" style="--c:${e.c}"><div class="izq"><p class="big" role="status">${bien?(r.err?'¡Conseguido!':'¡Golpe perfecto!'):'Mirad este camino'}</p>${r.msg&&!bien?`<p class="hint">${r.msg}</p>`:''}<p class="op">${txt(r.op,r.n)} = <i>${r.res}</i></p><p class="fase">Un camino posible en la rejilla</p>${tabla(r.op,r.n,filas)}${recta(r.op,r.n[0],filas,0)}</div>
   <div class="der">${cfg().piz?`<h3>¿Qué otros equipos lo tenían bien en su pizarrita?</h3><div class="quien">${otros.map(([q,i])=>`<button data-man="${i}" style="--c:${q.c}" aria-pressed="${!!r.man[i]}">${hero(q)}${esc(q.n)}</button>`).join('')}</div>`:''}<button class="go" data-a="sale">${v?`Avanzar ${v} ${v>1?'casillas':'casilla'}`:'Seguir'}</button></div></main>`;return}
- const resto=r.pend.reduce((a,b)=>a+b,0);
  app.innerHTML=top+`<main id="reto" style="--c:${e.c}"><div class="izq"><p class="fase">${r.op==='+'?'Suma':'Resta'}, fase ${r.f}. ${F.t}</p><p class="op">${txt(r.op,r.n)}</p>
  <div class="pl" aria-label="Quedan ${3-r.err} vidas">${[0,1,2].map(i=>corazon(i<3-r.err)).join('')}<span style="margin-left:8px">Vale ${r.err?1:r.v} ${!r.err&&r.v>1?'casillas':'casilla'}</span></div>
  ${r.msg?`<p class="hint" role="status">${r.msg}</p>`:''}
- ${r.rej?tabla(r.op,r.n,r.filas,r)+recta(r.op,r.n[0],r.filas,resto):escena(e,Math.min(7,Math.floor(e.pos/S.G.seg)))+`<p class="abre"><button data-a="rejilla" style="font-size:22px;min-height:64px;box-shadow:inset 0 0 0 3px var(--ink)">Abrir la rejilla ABN</button></p>`}</div>
- <div class="der">${r.inp?`<div class="ent">${r.inp}</div>`:`<div class="ent q">${!r.rej?'Escribid el resultado':r.est==='paso'?cab(r.op)[0]+'…':(r.op==='+'?`${r.ac} + ${r.p}`:`${r.ac} − ${r.p}`)+' = ?'}</div>`}${teclado()}</div></main>`}
+ ${escena(e,Math.min(7,Math.floor(e.pos/S.G.seg)))}</div>
+ <div class="der">${r.inp?`<div class="ent">${r.inp}</div>`:'<div class="ent q">Escribid el resultado</div>'}${teclado()}</div></main>`}
 function acaba(ok){clearInterval(tick);R0.fin=ok?'ok':'ko';ok?son.ok():son.mal();S.G.log.push({t:S.G.turno,op:R0.op,f:R0.f,ok:ok?1:0,e:R0.err});vReto()}
 function falla(m){R0.err++;R0.inp='';R0.msg=m;if(R0.err>=3)return acaba(false);son.mal();vReto();$('.der .ent')?.classList.add('shake')}
 function tecla(k){
@@ -129,17 +128,8 @@ function tecla(k){
  if(k==='B'){r.inp=r.inp.slice(0,-1);son.tec();return vReto()}
  if(k!=='E'){if(r.inp.length<4)r.inp=r.inp==='0'?k:r.inp+k;son.tec();return vReto()}
  if(!r.inp)return;const v=+r.inp;
- if(!r.rej){if(v===r.res)return acaba(true);
-  const m=r.n.length===2?pista(r.op,r.n[0],r.n[1],v):(v>r.res?'Os habéis pasado.':'Os habéis quedado cortos.')+' Juntad primero los dos primeros números.';
-  r.rej=true;return falla(m+' La rejilla os ayuda.')}
- if(r.est==='paso'){r.inp='';
-  if(v<1||v>r.pend[0]){r.msg=v<1?'Escribid una cantidad mayor que 0.':`No podéis ${r.op==='+'?'pasar':'quitar'} ${v}: ${r.pend.length>1?`de este número quedan ${r.pend[0]}`:`solo quedan ${r.pend[0]}`}.`;son.mal();return vReto()}
-  r.p=v;r.est='acum';r.msg=r.op==='+'?`Pasáis ${v}. ¿Cuánto acumuláis ya?`:`Quitáis ${v}. ¿Cuánto os queda?`;son.tec();return vReto()}
- const bien=r.op==='+'?r.ac+r.p:r.ac-r.p;
- if(v!==bien)return falla(pista(r.op,r.ac,r.p,v));
- r.ac=bien;r.pend[0]-=r.p;if(!r.pend[0])r.pend.shift();r.filas.push({p:r.p,ac:bien,q:r.pend.join(' + ')||'0'});r.inp='';r.est='paso';
- if(!r.pend.length)return acaba(true);
- r.msg=`¡Bien! ${r.op==='+'?'Quedan por pasar':'Faltan por quitar'} ${r.pend.join(' + ')}.`;son.paso();vReto()}
+ if(v===r.res)return acaba(true);
+ falla(r.n.length===2?pista(r.op,r.n[0],r.n[1],v):(v>r.res?'Os habéis pasado.':'Os habéis quedado cortos.')+' Juntad primero los dos primeros números.')}
 
 // ---------- detective ----------
 function detective(){
@@ -162,11 +152,11 @@ function duelo(){
  for(let k=1;k<n;k++)for(let i=0;i+k<n;i++)pares.push([i,i+k]);
  const l=fasesSel();DU={q:pares[G.par%pares.length],np:pares.length,pt:[0,0],inp:['',''],lk:[0,0],sec:[...Array(META)].map(()=>l[Math.floor(Math.random()*l.length)]),cu:[],gana:-1,on:false};
  DU.sec.sort((a,b)=>a.k-b.k);DU.cu=[0,1].map(()=>DU.sec.map(s=>genera(s.op,s.f)));DU.fa=[0,0];guarda();vDuelo()}
-const pista2=g=>`<svg viewBox="0 0 1200 210" style="overflow:visible">${[-1200,0,1200].map(x=>im(fondo(6,300,53,'d'),x,0,1201,212)).join('')}${DU.q.map((t,i)=>{const v=META-DU.pt[1-i],x=i?690:40;return`<rect x="${x-6}" y="14" width="482" height="42" fill="#1b1333"/>${[...Array(META)].map((_,k)=>`<rect x="${x+(i?META-1-k:k)*59}" y="20" width="55" height="30" fill="${k<v?(v<3?'#ff3b5c':'#5ad66f'):'#4a4170'}"/>`).join('')}<g class="${g===1-i?'golpe':'bota'}">${im(heroU(eq()[t]),i?770:310,68,122,140)}</g>`}).join('')}${g>=0?`<path d="M600 90l14 34l36-6l-24 28l24 28l-36-6l-14 34l-14-34l-36 6l24-28l-24-28l36 6Z" fill="#ffd23f" stroke="#1b1333" stroke-width="6"/>`:''}</svg>`;
+const pista2=g=>`<svg viewBox="0 0 1200 210" style="overflow:visible">${IMAGENES.mundo7?'':[-1200,0,1200].map(x=>im(fondo(6,300,53,'d'),x,0,1201,212)).join('')}${DU.q.map((t,i)=>{const v=META-DU.pt[1-i],x=i?690:40;return`<rect x="${x-6}" y="14" width="482" height="42" fill="#1b1333"/>${[...Array(META)].map((_,k)=>`<rect x="${x+(i?META-1-k:k)*59}" y="20" width="55" height="30" fill="${k<v?(v<3?'#ff3b5c':'#5ad66f'):'#4a4170'}"/>`).join('')}<g class="${g===1-i?'golpe':'bota'}">${im(heroU(eq()[t]),i?770:310,68,122,140)}</g>`}).join('')}${g>=0?`<path d="M600 90l14 34l36-6l-24 28l24 28l-36-6l-14 34l-14-34l-36 6l24-28l-24-28l36 6Z" fill="#ffd23f" stroke="#1b1333" stroke-width="6"/>`:''}</svg>`;
 const lado=i=>{const t=eq()[DU.q[i]],s=DU.sec[DU.pt[i]];return s&&DU.on?`<h3>${esc(t.n)}: ${DU.pt[i]} de ${META} golpes</h3><p class="op">${txt(s.op,DU.cu[i][DU.pt[i]])}</p><div class="ent">${DU.inp[i]||'&nbsp;'}</div>${teclado(`data-l="${i}"`)}`:`<h3>${esc(t.n)}</h3>${hero(t,'gr')}`};
 function vDuelo(){
  scr='duelo';app.innerHTML=barra(`<span class="tag" style="--c:${eq()[DU.q[0]].c}">${esc(eq()[DU.q[0]].n)}</span> contra <span class="tag" style="--c:${eq()[DU.q[1]].c}">${esc(eq()[DU.q[1]].n)}</span>`,DU.on?'':'<button data-a="yaduelo" style="background:#f6c453;color:#1c2b2a;font-size:24px;padding:4px 30px">¡Ya!</button>')
- +`<div id="pist">${pista2()}</div><main id="duo">${[0,1].map(i=>`<section id="lado${i}" style="--c:${eq()[DU.q[i]].c}">${lado(i)}</section>`).join('')}</main>`}
+ +`<div id="pist"${IMAGENES.mundo7?` style="background:url(${IMAGENES.mundo7}) center 78%/cover"`:''}>${pista2()}</div><main id="duo">${[0,1].map(i=>`<section id="lado${i}" style="--c:${eq()[DU.q[i]].c}">${lado(i)}</section>`).join('')}</main>`}
 function teclaD(i,k){
  const u2=DU;if(!u2||!u2.on||u2.gana>=0||Date.now()<u2.lk[i])return;const ent=()=>$(`#lado${i} .ent`);
  if(k==='B')u2.inp[i]=u2.inp[i].slice(0,-1);
@@ -206,11 +196,11 @@ const A={
  termina:()=>{dlg.close();clearInterval(tick);R0=null;final()},
  deshacer:()=>{S.G=JSON.parse(S.G.prev);guarda();vMapa()},
  pasa:()=>{S.G.prev=null;S.G.prev=JSON.stringify(S.G);finTurno()},
- rejilla:()=>{R0.rej=true;R0.inp='';R0.msg=inv();vReto()},
  sale:()=>{const r=R0;R0=null;trasReto(r.fin==='ok'?(r.err?1:r.v):0,Object.keys(r.man).filter(k=>r.man[k]).map(Number))},
  saledet:saleDet,yaduelo:()=>{DU.on=true;vDuelo()},otroduelo:()=>{dlg.close();duelo()},findd:()=>{dlg.close();final()},
  copia:b=>{(navigator.clipboard?navigator.clipboard.writeText(resumen()):Promise.reject()).then(()=>b.textContent='Copiado',()=>b.textContent='No se ha podido copiar')}};
 const foco=id=>id&&document.getElementById(id)?.focus({preventScroll:true});
+const TB=creaTabletas({$,app,dlg,esc,son,hero:Object.assign((e,cl)=>hero(e,cl),{jefe,mundo:k=>img(monU(k),'mun'),mal:k=>k===7?(IMAGENES.glitch?`<img src="${IMAGENES.glitch}" alt="">`:jefe()):img(spr('bug',BUG,BC[k]),'bota b2')}),teclado,recta,tabla,pista,fasesSel,cfg,guarda,full:A.full,inicio:()=>inicio(),pantalla:x=>{scr=x;clearInterval(tick)}});
 let tk=-1e4; // al soltar una tecla que cambia la pantalla, el clic no debe caer en el botón nuevo
 function pulsa(ev){
  if(ev.detail&&performance.now()-tk<450)return;
@@ -223,19 +213,20 @@ function pulsa(ev){
  else if(s.carta)reto(S.G.cartas[s.carta])
  else if(s.man){R0.man[s.man]=!R0.man[s.man];b.setAttribute('aria-pressed',R0.man[s.man]);son.tec()}
  else if(s.det){DT.el=+s.det;const ok=DT.op4[DT.el].ok;ok?son.ok():son.mal();vDet()}
+ else if(s.t)TB.click(b);
  else if(s.a)A[s.a]?.(b)}
 document.addEventListener('click',pulsa);
-const kd=b=>b.dataset.l!==undefined?teclaD(+b.dataset.l,b.dataset.k):tecla(b.dataset.k);
+const kd=b=>b.dataset.l!==undefined?teclaD(+b.dataset.l,b.dataset.k):TB.activa()?TB.tecla(b.dataset.k):tecla(b.dataset.k);
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-k]');if(b){tk=performance.now();kd(b)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&e.detail===0)kd(b)}); // teclado y accesibilidad
-document.addEventListener('keydown',e=>{if(scr!=='reto'||dlg.open||!R0||R0.fin)return;
- const k=/^\d$/.test(e.key)?e.key:e.key==='Backspace'?'B':e.key==='Enter'&&!e.target.closest('button')?'E':'';if(k){e.preventDefault();tecla(k)}});
+document.addEventListener('keydown',e=>{const tb=TB.activa();if(dlg.open||!tb&&(scr!=='reto'||!R0||R0.fin))return;
+ const k=/^\d$/.test(e.key)?e.key:e.key==='Backspace'?'B':e.key==='Enter'&&!e.target.closest('button')?'E':'';if(k){e.preventDefault();tb?TB.tecla(k):tecla(k)}});
 document.addEventListener('input',e=>{const i=e.target.dataset.nom;if(i!==undefined){cfg().nom[i]=e.target.value;guarda()}});
 dlg.addEventListener('close',()=>{if(scr==='ini')inicio()});
 dlg.addEventListener('cancel',e=>{if(scr==='duelo'&&DU.gana>=0)e.preventDefault()});
 
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({S:scr==='reto'&&S.G?.prev?{...S,G:JSON.parse(S.G.prev)}:S,en:scr!=='ini'}));
-const arranca=x=>{if(x?.S?.cfg)S=x.S;x?.en&&S.G?(S.G.fin?vFin():vuelve()):inicio()};
+hot?.snapshot?.(()=>({S:scr==='reto'&&S.G?.prev?{...S,G:JSON.parse(S.G.prev)}:S,en:['mapa','reto','det','duelo','fin'].includes(scr)}));
+const arranca=x=>{if(x?.S?.cfg)S={...x.S,cfg:{...S.cfg,...x.S.cfg}};if(TB.arranca())return;x?.en&&S.G?(S.G.fin?vFin():vuelve()):inicio()};
 hot?.ready?hot.ready(arranca):arranca(hot?.data??{});
 }

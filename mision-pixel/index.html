@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Misión Píxel</title>
-<meta name="claude:search" content="Videojuego educativo en pixel art, por equipos, para la pizarra digital. Trabaja las 16 fases de la suma y las 17 fases de la resta del método ABN. De 2 a 4 equipos de héroes cruzan ocho mundos hasta el castillo del Glitch eligiendo cuentas fáciles o difíciles, con rejilla ABN, recta de saltos y pistas. Incluye un combate a pantalla partida y un resumen de aciertos por fase. Serious game, juego de cálculo mental, matemáticas para Primaria.">
+<meta name="claude:search" content="Videojuego educativo en pixel art, para la pizarra digital, para la pizarra con las tablets del alumnado en directo o para una tablet sola. Trabaja las 16 fases de la suma y las 17 fases de la resta del método ABN. De 2 a 4 equipos de héroes cruzan ocho mundos hasta el castillo del Glitch eligiendo cuentas fáciles o difíciles, con pistas y soluciones en rejilla ABN y recta de saltos. Incluye un combate a pantalla partida y un resumen de las fases que se dominan y las que hay que repasar. Serious game, juego de cálculo mental, matemáticas para Primaria.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Rubik;font-weight:500;font-display:swap;src:url(fuentes/rubik-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Rubik;font-weight:700;font-display:swap;src:url(fuentes/rubik-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Rubik;font-weight:800;font-display:swap;src:url(fuentes/rubik-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Press Start 2P';font-display:swap;src:url(fuentes/press-start-2p-latin-400-normal.woff2) format('woff2')}
 :root{color-scheme:light;--ink:#1b1333;--oak:#2f2168;--oak2:#4a37a0;--straw:#ffd23f;--cream:#fffdf5;--cherry:#e0264b;--line:#cfc8e6}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -156,10 +159,59 @@ dialog .in{padding:22px clamp(14px,2vw,30px)}
  .rej,.rec{max-width:1080px}.rej{font-size:44px}.rej th{font-size:24px}.quien button{font-size:28px;min-height:84px}.opts small,.inf{font-size:22px}.fl button{font-size:19px;min-height:48px;padding:4px 14px}dialog{width:min(1400px,96vw)}.pl{font-size:26px}.pl .px{width:36px;height:50px}.pod span{font-size:20px}.abre button{font-size:28px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* tabletas: cuadrícula de 8 px, vidrio en capas y luz del mundo */
+.tb{--t1:clamp(24px,2.6vw,48px);--t2:clamp(20px,1.7vw,32px);--t3:clamp(16px,1.2vw,22px);flex:1;min-height:100%;display:flex;flex-direction:column;gap:16px;padding:0 clamp(8px,1.6vw,32px) 16px;color:#fff;position:relative;isolation:isolate;overflow:auto;font-size:var(--t3)}
+.tb .bg{position:fixed;inset:0;z-index:-1;background:center bottom/cover;image-rendering:pixelated}.tb .bg.foto{image-rendering:auto}
+.tb .bg::before,.tb .bg::after{content:"";position:absolute;inset:0}
+.tb .bg::before{background:linear-gradient(rgba(27,19,51,.5),rgba(27,19,51,.16) 45%,rgba(27,19,51,.6))}
+.tb .bg::after{background:radial-gradient(60% 56% at 72% 12%,var(--luz),transparent 72%);opacity:.42;animation:luz 6s ease-in-out infinite alternate}@keyframes luz{to{opacity:.2}}
+.gl{background:rgba(27,19,51,.6);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:2px solid rgba(255,255,255,.24);box-shadow:0 16px 32px rgba(16,8,40,.4),inset 0 2px 0 rgba(255,255,255,.28);padding:clamp(16px,1.6vw,32px)}
+.tb h1{font:400 var(--t1)/1.35 "Press Start 2P",Rubik,monospace;font-size:clamp(20px,2.1vw,40px)}.tb h2{font-size:var(--t2)}.tb h3{font-size:var(--t2)}
+.tb .nota{font-size:var(--t3);color:#ded6f7}.tb button{color:var(--ink)}.tb .go,.tb .ghost{color:#fff}
+.tbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 0;position:relative}.tbar::before{content:"";position:absolute;inset:0 calc(-1*clamp(8px,1.6vw,32px));background:rgba(27,19,51,.82);z-index:-1}
+.tbar h2{display:flex;align-items:center;gap:8px;margin-right:auto}.tbar .px{width:40px;height:48px}.tbar button{min-height:48px}
+.pie{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:16px}
+.red{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--straw);color:var(--ink);padding:8px 24px;font-weight:700;border:4px solid var(--ink);z-index:5}.red[hidden]{display:none}
+.dos{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;min-height:0}
+.entra{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}.qr{width:min(100%,44vh);display:block}
+.cod{font:400 clamp(32px,5vw,96px)/1 "Press Start 2P",monospace;color:var(--straw);letter-spacing:.06em}.cod2{font:400 clamp(16px,1.6vw,28px)/1 "Press Start 2P",monospace;color:var(--straw)}
+.quienes{display:flex;flex-direction:column;gap:8px}#lista{flex:1;overflow:auto;padding-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;align-items:center;gap:8px;padding:0 16px 0 8px;background:var(--c);color:#fff!important;font-size:var(--t2);min-height:56px}.chip .px{width:40px;height:48px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(144px,1fr));gap:16px}.cols>div{border-top:8px solid var(--c);padding-top:8px}.cols h3{margin-bottom:8px}
+.pista{background:#63c74d;overflow:hidden;gap:0;padding-bottom:0}.campo{flex:1;min-height:0;position:relative;margin:0 calc(-1*clamp(8px,1.6vw,32px));display:flex}.campo #mapwrap{flex:1;min-height:0;padding-right:clamp(240px,22vw,440px)}
+.pista g[id^=ave]{transition:transform .7s ease-in-out}
+.rank{position:absolute;right:16px;top:16px;width:clamp(232px,21vw,424px);max-height:calc(100% - 32px);overflow:auto;padding:16px}.rank ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.rank li{display:flex;align-items:center;gap:8px;padding:4px 16px 4px 8px;font-size:var(--t2);font-weight:700;background:linear-gradient(var(--c),var(--c)) 0/var(--w) 100% no-repeat,rgba(255,255,255,.12)}.rank li span{flex:1;white-space:nowrap}.rank .px{width:36px;height:40px}
+.jefazo{display:flex;gap:24px;align-items:center;margin:0 calc(-1*clamp(8px,1.6vw,32px));padding:8px 32px;background:rgba(27,19,51,.94)}.jefazo img{width:80px;height:72px;object-fit:contain}.jefazo div{flex:1}.vida{height:24px;border:4px solid #fff;margin-top:8px;background:#4a4170}.vida i{display:block;height:100%;background:#ff3b5c;transition:width .7s}
+.crono{font:400 clamp(20px,2.4vw,44px)/1 "Press Start 2P",monospace}.crono.poco{color:#ffb3bf}
+.velo{position:fixed;inset:72px 0 0;display:grid;place-items:center;background:rgba(27,19,51,.5);z-index:3}
+.finh .pod,.fint .pod{margin-block:16px 0}.finh .gl{width:min(100%,1400px);margin-inline:auto}.finh h1{text-align:center}.finh .pie,.fint .pie{justify-content:center}
+.cajas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,304px),1fr));gap:16px;margin-top:16px}.caja{background:var(--cream);color:var(--ink);padding:16px;border-top:8px solid #6b6290}.caja.si{border-color:#1d8a3e}.caja.no{border-color:var(--cherry)}
+.caja ul{list-style:none;margin:8px 0 0;padding:0}.caja li{padding:8px 0;border-top:2px solid var(--line);line-height:1.25}.caja em{font-style:normal;color:#544a78;white-space:nowrap}.caja span{display:block;font-weight:700}
+.det td:nth-last-child(-n+3){text-align:left;min-width:120px}
+.entrada .gl,.espera .gl{width:min(100%,880px);margin:auto;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}.espera .mun,.espera .jefe{width:min(224px,40vw);height:auto}
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;width:100%}.heroes button{padding:8px;border:4px solid transparent;display:grid;justify-items:center;gap:8px}.heroes .px{width:64px;height:72px}.heroes button[aria-pressed=true]{background:var(--c);color:#fff;border-color:#fff}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;width:100%}.nums button{padding:0;font-size:24px;min-height:56px}.nums .oc{background:#b9b0d6}.nums button[aria-pressed=true]{background:var(--straw);outline:4px solid #fff}
+.tecl{width:min(100%,400px)}.tb .kp .ok{color:#fff}.tb .hint{color:var(--ink)}
+.juega{overflow:auto;gap:0}.prog{height:16px;margin:0 calc(-1*clamp(8px,1.6vw,32px)) 16px;background:rgba(27,19,51,.8)}.prog i{display:block;height:100%;background:var(--straw);transition:width .5s}
+.mesa{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(288px,36vw);gap:16px;min-height:0}.mesa.sol{grid-template-columns:minmax(0,1040px);justify-content:center;align-content:start}
+.reto{display:flex;flex-direction:column;gap:16px}.reto .op{margin-block:auto;font-size:clamp(48px,8.4vw,136px);text-align:center}.reto .op.tres{font-size:clamp(40px,6vw,104px)}.sol .op{font-size:clamp(32px,5vw,72px);margin-block:8px 16px}.op i{color:var(--straw)}.sol .rej{color:var(--ink);font-size:clamp(20px,2vw,32px)}.sol .rec{background:#fff;margin-top:16px;max-width:760px}
+.pasos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.pasos .rec{margin:0}.pasos .pie{margin-top:16px}
+.juega .reto{background:linear-gradient(rgba(27,19,51,.62),rgba(27,19,51,.4) 60%,rgba(27,19,51,.3));-webkit-backdrop-filter:none;backdrop-filter:none}.juega .reto .op{text-shadow:0 4px 0 #1b1333,4px 0 0 #1b1333,-4px 0 0 #1b1333,0 -4px 0 #1b1333,0 8px 24px rgba(16,8,40,.8)}.juega .reto p.nota{background:rgba(27,19,51,.82);color:#fff;padding:8px 16px;width:fit-content}
+.lucha{display:flex;justify-content:space-around;align-items:flex-end}.lucha img{width:clamp(56px,11vh,144px);height:clamp(64px,13vh,168px)}
+.tec{display:flex;flex-direction:column;justify-content:center;gap:16px}.tec .ent{color:var(--ink)}.bien{background:#1d8a3e!important;color:#fff!important}.juega .kp button{height:clamp(56px,11vh,104px)}.pts{font-size:var(--t2)}
+.fint .gl{width:min(100%,1120px);margin-inline:auto}.cab{display:flex;gap:24px;align-items:center}.cab .gr{width:112px;margin:0}.res{font-size:var(--t2);margin-top:8px}.res b{color:var(--straw)}
+.qrs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:16px}.entrar{margin:0}.entrar .go{min-height:56px;font-size:20px}
+#ini .pic .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:82% 50%}
+@media(max-width:820px){.pasos,.dos,.mesa,.qrs{grid-template-columns:minmax(0,1fr)}.tb{overflow:visible}.pista{overflow:auto}.campo #mapwrap{padding-right:0}.rank{position:static;width:auto}.campo{display:block}.reto .op{font-size:clamp(48px,15vw,120px);margin-block:16px}.lucha img{height:72px;width:64px}.tbar h2{font-size:18px}}
+@media(max-height:560px) and (min-width:821px){.lucha{display:none}.juega .kp button{height:52px}.tec{padding:8px 16px;gap:8px}.tec .ent{padding:4px;font-size:32px}}
 </style></head><body>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
 <script src="fases.js"></script>
 <script src="dibujos.js"></script>
+<script src="tabletas.js"></script>
 <script src="juego.js"></script>
 </body></html>
